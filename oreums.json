@@ -1,0 +1,162 @@
+{
+  "title": "제주 오름 6곳",
+  "note": "높이와 걷는 시간은 대략적인 값이며, 걷는 속도와 탐방로 상황에 따라 달라질 수 있습니다.",
+  "oreums": [
+    {
+      "id": "seongsan-ilchulbong",
+      "order": 1,
+      "name": "성산일출봉",
+      "location": {
+        "address": "서귀포시 성산읍 성산리",
+        "area": "제주 동쪽 끝"
+      },
+      "height": {
+        "elevationM": 182,
+        "relativeM": null
+      },
+      "walk": {
+        "toSummitMin": 25,
+        "toSummitMax": 25,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "왕복"
+      },
+      "season": {
+        "best": ["봄"],
+        "months": [3, 4],
+        "description": "입구 주변 유채꽃, 해돋이는 사계절 언제나"
+      },
+      "story": "거인 설문대할망이 바느질할 때 이 봉우리를 등잔받침으로 썼다는 전설이 전해집니다.",
+      "notice": null
+    },
+    {
+      "id": "saebyeol-oreum",
+      "order": 2,
+      "name": "새별오름",
+      "location": {
+        "address": "제주시 애월읍 봉성리",
+        "area": "제주 서쪽, 평화로 옆"
+      },
+      "height": {
+        "elevationM": 519,
+        "relativeM": 119
+      },
+      "walk": {
+        "toSummitMin": 20,
+        "toSummitMax": 30,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "둘레 한 바퀴"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [10, 11],
+        "description": "오름 전체가 은빛 억새로 덮임"
+      },
+      "story": "초저녁 하늘에 홀로 뜬 샛별처럼 들판에 외롭게 서 있다고 해서 '새별오름'이라는 이름이 붙었습니다.",
+      "notice": null
+    },
+    {
+      "id": "darangswi-oreum",
+      "order": 3,
+      "name": "다랑쉬오름",
+      "location": {
+        "address": "제주시 구좌읍 세화리",
+        "area": "제주 동쪽"
+      },
+      "height": {
+        "elevationM": 382,
+        "relativeM": 227
+      },
+      "walk": {
+        "toSummitMin": 30,
+        "toSummitMax": 30,
+        "fullCourseMin": 90,
+        "fullCourseLabel": "분화구 둘레길(약 1.5km) 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [],
+        "description": "억새와 맑은 하늘 아래 성산일출봉까지 보이는 전망"
+      },
+      "story": "분화구가 보름달처럼 둥글어 '달'을 뜻하는 옛말에서 이름이 왔다고 하며, '오름의 여왕'으로 불립니다.",
+      "notice": null
+    },
+    {
+      "id": "yongnuni-oreum",
+      "order": 4,
+      "name": "용눈이오름",
+      "location": {
+        "address": "제주시 구좌읍 종달리",
+        "area": "제주 동쪽"
+      },
+      "height": {
+        "elevationM": 248,
+        "relativeM": 88
+      },
+      "walk": {
+        "toSummitMin": 20,
+        "toSummitMax": 20,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "분화구 둘레 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [],
+        "description": "부드러운 능선에 억새가 물결침, 이른 아침 햇살이 들 때도 좋음"
+      },
+      "story": "용이 누워 있던 자리 같다, 또는 분화구가 용의 눈을 닮았다고 해서 '용눈이'라는 이름이 붙었다고 전해집니다.",
+      "notice": "훼손된 자연을 되살리기 위해 2021~2023년 출입을 막고 쉬게 했던 오름입니다. 정해진 탐방로로만 걷고, 가기 전에 출입 가능 여부를 확인해 주세요."
+    },
+    {
+      "id": "ttarabi-oreum",
+      "order": 5,
+      "name": "따라비오름",
+      "location": {
+        "address": "서귀포시 표선면 가시리",
+        "area": "제주 남동쪽 중산간"
+      },
+      "height": {
+        "elevationM": 342,
+        "relativeM": 107
+      },
+      "walk": {
+        "toSummitMin": 20,
+        "toSummitMax": 30,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "세 분화구 둘레 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [10, 11],
+        "description": "제주에서 손꼽히는 억새 명소"
+      },
+      "story": "주변 오름들이 가족처럼 모여 있는 가운데 이 오름이 할아버지 격이라 '땅하래비(땅할아버지)'라 부르던 것이 '따라비'가 되었다고 합니다.",
+      "notice": null
+    },
+    {
+      "id": "abu-oreum",
+      "order": 6,
+      "name": "아부오름",
+      "location": {
+        "address": "제주시 구좌읍 송당리",
+        "area": "제주 동쪽 중산간"
+      },
+      "height": {
+        "elevationM": 301,
+        "relativeM": 51
+      },
+      "walk": {
+        "toSummitMin": 10,
+        "toSummitMax": 10,
+        "fullCourseMin": 40,
+        "fullCourseLabel": "분화구 둘레(약 1.4km) 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [],
+        "description": "억새 사이로 분화구 안 둥근 삼나무 숲이 잘 보임"
+      },
+      "story": "제주말로 '아부'는 아버지를 뜻하는데, 아버지처럼 듬직하게 앉아 있는 모습이라 '아부오름'이라 불린다고 합니다.",
+      "notice": null
+    }
+  ]
+}
