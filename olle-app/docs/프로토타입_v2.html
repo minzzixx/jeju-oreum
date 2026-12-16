@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>올레길 지도 앱 프로토타입 v2</title>
+<style>
+  :root { --main:#0b6e8a; --accent:#f28c28; --warn:#d9480f; --ok:#2f9e44; --bg:#f4f7f8; --line:#dde5e8; --tx:#1d2b31; --sub:#6b7f87; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif; background:#cfd8dc; color:var(--tx); min-height:100vh; display:flex; gap:32px; justify-content:center; align-items:center; flex-wrap:wrap; padding:24px; }
+  .phone { width:360px; height:720px; background:#fff; border-radius:34px; border:8px solid #263238; overflow:hidden; display:flex; flex-direction:column; position:relative; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+  .status { height:26px; display:flex; justify-content:space-between; padding:6px 18px 0; font-size:11px; color:var(--sub); background:#fff; }
+  .screen { display:none; flex:1; flex-direction:column; min-height:0; }
+  .screen.on { display:flex; }
+  .head { padding:10px 16px; font-weight:700; font-size:17px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line); }
+  .head .back { cursor:pointer; font-size:22px; line-height:1; }
+  .head .ico { cursor:pointer; font-size:18px; border:0; background:none; }
+  .content { flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:12px; background:var(--bg); }
+  .tabbar { height:56px; display:flex; border-top:1px solid var(--line); background:#fff; }
+  .tabbar button { flex:1; border:0; background:none; font-size:10px; color:var(--sub); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-family:inherit; }
+  .tabbar button span { font-size:19px; }
+  .tabbar button.on { color:var(--main); font-weight:700; }
+  .card { background:#fff; border-radius:14px; padding:12px; border:1px solid var(--line); }
+  .card.click { cursor:pointer; transition:transform .1s; }
+  .card.click:active { transform:scale(.98); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .grow { flex:1; }
+  .sub { color:var(--sub); font-size:12px; }
+  .big { font-size:24px; font-weight:700; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; margin:4px 4px 0 0; color:#fff; }
+  .t-ok { background:var(--ok); } .t-warn { background:var(--warn); } .t-mid { background:#e8a317; } .t-blue { background:var(--main); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:16px; padding:5px 11px; font-size:12px; cursor:pointer; font-family:inherit; }
+  .chip.on { background:var(--main); color:#fff; border-color:var(--main); }
+  .btn { border:0; background:var(--main); color:#fff; font-weight:700; border-radius:12px; padding:14px 10px; min-height:48px; font-size:14px; cursor:pointer; font-family:inherit; width:100%; }
+  .btn.sec { background:#fff; color:var(--main); border:1.5px solid var(--main); }
+  .btn.warn { background:var(--warn); }
+  .btn.sm { padding:8px 10px; min-height:36px; font-size:12px; }
+  .btn:disabled { opacity:.6; }
+  .thumb { width:68px; height:56px; border-radius:10px; background:linear-gradient(135deg,#bfe3ee,#e6f4ea); display:flex; align-items:center; justify-content:center; font-size:24px; flex:none; }
+  .stat { text-align:center; flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 4px; }
+  .stat b { display:block; font-size:17px; }
+  .progress { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .progress i { display:block; height:100%; background:var(--main); width:0; transition:width .4s; }
+  .mapbox { background:#e7f2f4; border-radius:14px; border:1px solid var(--line); position:relative; overflow:hidden; }
+  svg.map { width:100%; display:block; }
+  .locbtn { position:absolute; right:8px; top:8px; width:38px; height:38px; border-radius:50%; background:#fff; border:1.5px solid var(--main); font-size:18px; cursor:pointer; z-index:3; }
+  .legend { position:absolute; left:8px; bottom:6px; font-size:10px; background:rgba(255,255,255,.9); border-radius:6px; padding:2px 6px; }
+  /* 오버레이 스택 */
+  #ovBox { position:absolute; left:10px; right:10px; top:56px; z-index:8; display:flex; flex-direction:column; gap:6px; }
+  .ov { display:none; border-radius:12px; padding:10px 12px; font-size:12px; color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.25); }
+  .ov.show { display:block; animation:drop .25s; }
+  .ov .acts { display:flex; gap:6px; margin-top:8px; }
+  .ov .acts button { flex:1; border:0; border-radius:8px; padding:9px 4px; font-weight:700; font-size:12px; cursor:pointer; background:#fff; color:#333; font-family:inherit; min-height:40px; }
+  @keyframes drop { from { transform:translateY(-12px); opacity:0; } to { transform:none; opacity:1; } }
+  .toast { position:absolute; left:50%; bottom:76px; transform:translateX(-50%); background:#263238; color:#fff; font-size:12px; padding:8px 14px; border-radius:18px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:30; white-space:nowrap; }
+  .toast.show { opacity:1; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:18px 18px 0 0; padding:16px; box-shadow:0 -6px 20px rgba(0,0,0,.2); z-index:10; transform:translateY(105%); transition:transform .25s; max-height:75%; overflow-y:auto; }
+  .sheet.show { transform:none; }
+  .modal { position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:25; display:none; align-items:center; justify-content:center; padding:24px; }
+  .modal.show { display:flex; }
+  .modal .box { background:#fff; border-radius:16px; padding:18px; width:100%; }
+  .modal .acts { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .stamp { font-size:56px; text-align:center; animation:pop .5s; }
+  @keyframes pop { from { transform:scale(.3); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .rainbar { display:flex; gap:2px; margin-top:8px; }
+  .rainbar i { flex:1; height:10px; border-radius:3px; background:rgba(255,255,255,.3); }
+  .rainbar i.r { background:#9ad0ff; }
+  .rainlbl { display:flex; justify-content:space-between; font-size:9px; color:#d6eef5; margin-top:2px; }
+  .legendcard { font-size:11px; line-height:1.7; }
+  .night .mapbox { background:#14232a; }
+  .night svg.map { filter:brightness(.55) contrast(1.15); }
+  .night .stat, .night .card { background:#1d2b31; color:#e8f1f4; border-color:#2c3f48; }
+  .night .stat .sub, .night .card .sub { color:#9fb4bc; }
+  .night #wBody { background:#0f1a1f; }
+  .night .big { font-size:26px; }
+  .demo { width:310px; background:#fff; border-radius:14px; padding:16px; font-size:13px; line-height:1.6; box-shadow:0 6px 20px rgba(0,0,0,.15); }
+  .demo h3 { font-size:15px; margin-bottom:8px; }
+  .demo button { width:100%; margin:4px 0; padding:9px; border-radius:8px; border:1px solid var(--main); background:#fff; color:var(--main); font-weight:700; cursor:pointer; font-family:inherit; }
+  .demo button.go { background:var(--main); color:#fff; }
+  .demo .v2 { background:#e6f4ea; color:#256a35; font-size:11px; padding:6px 8px; border-radius:6px; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="status"><span id="clock">14:20</span><span id="net">LTE ▮▮▮</span></div>
+
+  <!-- 홈 -->
+  <div class="screen on" id="s-home">
+    <div class="head"><span class="grow">🌊 제주 올레</span><span class="sub">🔔</span></div>
+    <div class="content">
+      <div class="card" style="background:linear-gradient(135deg,#0b6e8a,#2b9bb8);color:#fff;border:0">
+        <div class="sub" style="color:#d6eef5">서귀포시 · 지금</div>
+        <div class="row">
+          <div class="grow"><span class="big">🌧 18°</span><div style="font-size:12px">오늘 15~19시 비 · 일몰 <b>18:42</b></div></div>
+          <div style="text-align:right;font-size:12px">🌅<br><span id="sunLeft">4시간 22분</span></div>
+        </div>
+        <div class="rainbar" id="rainbar"></div>
+        <div class="rainlbl"><span>12시</span><span>15시</span><span>19시</span><span>21시</span></div>
+        <div style="font-size:12px;margin-top:8px;background:rgba(0,0,0,.18);border-radius:8px;padding:6px 8px">⚠ 비 오는 시간대에 어울리는 코스를 먼저 보여드려요.</div>
+      </div>
+      <b style="font-size:14px">오늘의 추천 코스</b>
+      <div id="homeCourses" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="card">
+        <b style="font-size:13px">내 코스</b>
+        <div class="sub" id="myStat">다운로드 0개 · 완주 3개</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 코스 목록 -->
+  <div class="screen" id="s-list">
+    <div class="head"><span class="grow">코스</span><button class="ico" onclick="toggleLegend()" title="태그 안내">ⓘ</button></div>
+    <div class="content">
+      <div class="card legendcard" id="legend" style="display:none">
+        <b>태그 안내</b><br>
+        <span class="tag t-warn" style="margin:0">⚠ 위험 구간</span> 비 오면 미끄럽거나 위험 → 우천 시 피하세요<br>
+        <span class="tag t-mid" style="margin:0">☔ 비 주의</span> 조심하면 걸을 수 있음<br>
+        <span class="tag t-ok" style="margin:0">가족 가능</span> 아이와 걷기에 무난
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="sub" id="count"></div>
+      <div id="courseList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+
+  <!-- 코스 상세 -->
+  <div class="screen" id="s-detail">
+    <div class="head"><span class="back" onclick="go('list')">‹</span><span class="grow" id="dName">코스</span><span class="tag t-blue" id="dStatus" style="margin:0"></span></div>
+    <div class="content">
+      <div class="mapbox"><svg class="map" viewBox="0 0 320 150" id="dMap"></svg></div>
+      <div class="row">
+        <div class="stat"><span class="sub">거리</span><b id="dKm"></b></div>
+        <div class="stat"><span class="sub">시간</span><b id="dTime"></b></div>
+        <div class="stat"><span class="sub">난이도</span><b id="dLevel"></b></div>
+      </div>
+      <div class="card" id="dWarn"></div>
+      <div class="card"><b style="font-size:13px">🌅 전망 포인트</b><div class="sub" id="dView"></div></div>
+      <div class="card"><b style="font-size:13px">🚌 교통</b><div class="sub" id="dBus"></div></div>
+      <div class="row">
+        <button class="btn sec" id="dlBtn" onclick="download()">⬇ 오프라인 저장</button>
+        <button class="btn" onclick="startWalk()">걷기 시작</button>
+      </div>
+      <div class="progress" id="dlBar" style="display:none"><i id="dlFill"></i></div>
+    </div>
+  </div>
+
+  <!-- 걷기 -->
+  <div class="screen" id="s-walk">
+    <div class="head"><span class="grow" id="wName">걷는 중</span><span class="sub" id="wMode">● GPS</span><button class="ico" id="pauseBtn" onclick="togglePause()" title="일시정지">⏸</button></div>
+    <div style="position:relative;flex:1;display:flex;flex-direction:column;min-height:0" id="wBody">
+      <div id="ovBox">
+        <div class="ov" id="ovNet"></div>
+        <div class="ov" id="ovOff" style="background:var(--warn)">
+          <b>⚠ 경로에서 벗어났어요 (42m)</b><div style="margin-top:3px">북동쪽 60m에 경로가 있어요</div>
+          <div class="acts"><button onclick="backToRoute()">경로로 돌아가기 ↗ 60m</button></div>
+        </div>
+        <div class="ov" id="ovRain" style="background:#a04a00">
+          <b>🌧 <span id="rainDist">300m</span> 앞 해안 암반 <span class="tag t-warn" style="margin:0 0 0 4px">위험</span></b><div style="margin-top:3px">비에 미끄러워요. 어떻게 할까요?</div>
+          <div class="acts"><button onclick="rainAct('detour')">우회로 안내</button><button onclick="rainAct('go')">계속 가기</button><button onclick="rainAct('shelter')">쉼터 찾기</button></div>
+        </div>
+        <div class="ov" id="ovSun" style="background:#5b3cc4">
+          <b>🌅 일몰 40분 전이에요</b><div style="margin-top:3px" id="sunMsg">일몰 전 도착이 어려울 수 있어요.</div>
+          <div class="acts"><button onclick="sunAct('exit')">가까운 탈출 지점</button><button onclick="sunAct('short')">종점 최단 경로</button></div>
+        </div>
+        <div class="ov" id="ovBat" style="background:#455a64">
+          <b>🔋 배터리 <span id="batNum">18</span>% 남았어요</b><div style="margin-top:3px">저전력 모드로 더 오래 안내받을 수 있어요.</div>
+          <div class="acts"><button onclick="lowPowerOn()">저전력 모드 켜기</button></div>
+        </div>
+      </div>
+      <div style="padding:10px 14px 0;background:var(--bg)">
+        <div class="card" style="font-size:12px" id="wNextCard">➡ 다음 간세까지 <b id="wNext">320m</b> · 우회전</div>
+      </div>
+      <div style="flex:1;padding:10px 14px;background:var(--bg)" id="wMapWrap">
+        <div class="mapbox" style="height:100%">
+          <button class="locbtn" onclick="toast('현재 위치로 이동했어요')">◎</button>
+          <svg class="map" viewBox="0 0 320 300" id="wMap" style="height:100%"></svg>
+          <div class="legend" id="wLegend" style="display:none"><span style="color:#e8a317">━</span> 주의 <span style="color:#d9480f">━</span> 위험</div>
+        </div>
+      </div>
+      <div style="padding:10px 14px;background:#fff;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px" id="wBottom">
+        <div class="progress"><i id="wFill"></i></div>
+        <div class="row">
+          <div class="stat"><span class="sub">진행</span><b id="wKm">0km</b></div>
+          <div class="stat"><span class="sub">🌅 일몰까지</span><b id="wSun">2h 40m</b></div>
+          <div class="stat"><span class="sub">🔋</span><b id="wBat">62%</b></div>
+        </div>
+        <div class="sub" id="wEta" style="text-align:center"></div>
+        <div class="row">
+          <button class="btn sec" onclick="openFacility()">🚻 쉼터·화장실</button>
+          <button class="btn sec" onclick="endAsk()">종료</button>
+        </div>
+      </div>
+      <div class="sheet" id="facSheet">
+        <div class="row"><b class="grow">가까운 쉼터·화장실</b><span onclick="closeFacility()" style="cursor:pointer;font-size:18px">✕</span></div>
+        <div class="sub" style="margin-top:2px">☔ 비 예보 중 · 비 가림 장소를 먼저 보여드려요</div>
+        <div style="margin:8px 0" class="chips" id="facChips"></div>
+        <div id="facList" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기록 -->
+  <div class="screen" id="s-record">
+    <div class="head"><span class="grow">기록</span></div>
+    <div class="content">
+      <div class="card" style="text-align:center" id="doneCard"></div>
+      <b style="font-size:14px">내 스탬프</b>
+      <div class="card" id="stampGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center"></div>
+      <div class="sub" id="stampCount"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal"><div class="box"><b id="mTitle" style="font-size:16px"></b><div id="mMsg" class="sub" style="margin-top:6px;font-size:13px"></div><div class="acts" id="mActs"></div></div></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="tabbar" id="tabbar">
+    <button class="on" data-t="home" onclick="go('home')"><span>🏠</span>홈</button>
+    <button data-t="list" onclick="go('list')"><span>🗺</span>코스</button>
+    <button data-t="walk" onclick="tabWalk()"><span>🚶</span>걷기</button>
+    <button data-t="record" onclick="go('record')"><span>🏅</span>기록</button>
+  </div>
+</div>
+
+<div class="demo">
+  <h3>🎮 데모 컨트롤 <span class="tag t-ok" style="margin:0 0 0 4px">v2</span></h3>
+  <div class="sub">걷기 중 상황을 직접 발생시켜 보세요.</div>
+  <button onclick="demo('off')">⚠ 경로 이탈 발생 (F-03)</button>
+  <button onclick="demo('rain')">🌧 우천 위험 구간 접근 (F-05)</button>
+  <button onclick="demo('sun')">🌅 일몰 임박 + 배터리 부족 (F-11)</button>
+  <button onclick="demo('night')">🌙 일몰 후 야간 화면</button>
+  <button onclick="demo('offline')">✈ 신호 끊김 (F-02)</button>
+  <button onclick="demo('online')">📶 신호 복구</button>
+  <button class="go" onclick="demo('finish')">🏁 종점 도착 (F-12)</button>
+  <div class="v2"><b>v2 변경점</b><br>
+  ① 경고마다 행동 버튼, 이탈 경고는 복귀 전까지 고정<br>
+  ② 위험 구간 지도 색 표시·복귀 화살표<br>
+  ③ 쉼터·화장실 필터와 길 안내<br>
+  ④ 오프라인 상태 배너 2종, 저장 권유<br>
+  ⑤ 종료 확인·일시정지·도착 시 완주 확인<br>
+  ⑥ 태그 3개 제한·범례·날씨 추천순<br>
+  ⑦ 일몰 전 도착 가능 여부·야간 화면·저전력<br>
+  ⑧ 인증 카드 미리보기</div>
+  <div class="sub" style="margin-top:10px">※ 모든 데이터는 예시이며 실제 GPS·날씨와 연동되지 않습니다.</div>
+</div>
+
+<script>
+const courses = [
+  {id:1, name:'1코스 시흥~광치기', km:15.1, time:'4시간 30분', mins:270, level:'보통', type:['올레길','해안'], family:true, rain:'주의', icon:'🌊', view:'성산일출봉 · 광치기해변 (일출 추천)', bus:'출발: 시흥리 정류장 · 종점: 광치기 해변 버스', warn:'비 주의 구간 1곳 (해안 데크 1.0km)'},
+  {id:7, name:'7코스 외돌개~월평', km:17.6, time:'5시간', mins:300, level:'어려움', type:['올레길','해안'], family:false, rain:'위험', icon:'🪨', view:'외돌개 · 법환포구 (일몰 17:30~ 추천)', bus:'출발: 외돌개 정류장 · 종점: 월평 마을 버스', warn:'해안 암반 2.1km (비 오면 미끄러움) · 계단 0.4km'},
+  {id:101, name:'용눈이오름', km:1.8, time:'50분', mins:50, level:'쉬움', type:['오름'], family:true, rain:'', icon:'⛰', view:'정상 360° 전망 · 일몰 명소', bus:'출발: 용눈이오름 주차장 (버스 정류장 도보 10분)', warn:'우천 시 흙길 미끄러움 (주의)'},
+  {id:10, name:'10코스 화순~모슬포', km:15.6, time:'4시간 30분', mins:270, level:'보통', type:['올레길','해안'], family:true, rain:'주의', icon:'🏖', view:'송악산 · 형제섬 (노을 추천)', bus:'출발: 화순금모래해변 · 종점: 모슬포항', warn:'비 주의 구간 1곳'},
+  {id:201, name:'우천 대체: 사려니 숲길', km:4.5, time:'1시간 20분', mins:80, level:'쉬움', type:['숲길'], family:true, rain:'', icon:'🌲', view:'삼나무 숲 · 비 오는 날 추천', bus:'출발: 사려니숲 입구 버스 정류장', warn:'위험 구간 없음 · 쉼터 3곳'}
+];
+const facilities = [
+  {t:'화장실', n:'월평 공중화장실', d:120, x:'상시', cover:false, ic:'🚻'},
+  {t:'카페', n:'바당 카페', d:400, x:'09:00~19:00', cover:true, ic:'☕'},
+  {t:'쉼터', n:'해안 쉼터 (비 가림)', d:650, x:'상시', cover:true, ic:'🏠'},
+  {t:'쉼터', n:'송악 정자', d:900, x:'상시', cover:true, ic:'🏠'}
+];
+const filters = ['전체','올레길','오름','해안','가족','쉬움'];
+const bigD = 'M30 250 C 80 60, 130 260, 180 140 S 270 60, 295 200';
+const lvRank = {'':0,'주의':1,'위험':2};
+let cur = courses[0], activeFilter='전체', sortRain=false;
+let downloaded=new Set(), done=new Set(), stamps=3, lastDone=null;
+let walking=false, paused=false, progress=0, timer=null, offline=false, bat=62;
+let offRoute=false, detour=false, guide='', lowPower=false, batShown=false, rainShown=false, night=false, sunBase=160, facFilter='전체', facSel=null, startedFull=false;
+
+const $ = id => document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2300); }
+function ask(title, msg, btns){
+  $('mTitle').textContent=title; $('mMsg').innerHTML=msg;
+  const a=$('mActs'); a.innerHTML='';
+  btns.forEach(b=>{ const el=document.createElement('button'); el.className='btn '+(b.cls||''); el.textContent=b.label; el.onclick=()=>{ $('modal').classList.remove('show'); b.fn&&b.fn(); }; a.appendChild(el); });
+  $('modal').classList.add('show');
+}
+
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('s-'+name).classList.add('on');
+  const tab = ['home','list','walk','record'].includes(name) ? name : (name==='detail'?'list':'');
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.t===tab));
+  if(name==='home') renderHome();
+  if(name==='list') renderList();
+  if(name==='record') renderRecord();
+}
+function tabWalk(){ if(walking) go('walk'); else toast('코스를 먼저 선택하고 걷기를 시작하세요'); }
+
+/* 태그: 최대 3개, 우선순위 위험 > 비 주의 > 가족 > 난이도 > 저장 > 완주 */
+function badges(c){
+  const t=[];
+  if(c.rain==='위험') t.push('<span class="tag t-warn">⚠ 위험 구간</span>');
+  else if(c.rain==='주의') t.push('<span class="tag t-mid">☔ 비 주의</span>');
+  if(c.family) t.push('<span class="tag t-ok">가족 가능</span>');
+  t.push(`<span class="tag t-blue">${c.level}</span>`);
+  if(downloaded.has(c.id)) t.push('<span class="tag t-ok">⬇ 저장됨</span>');
+  if(done.has(c.id)) t.push('<span class="tag t-blue">🏅 완주</span>');
+  return t.slice(0,3).join('');
+}
+function courseCard(c){
+  return `<div class="card click row" onclick="openCourse(${c.id})"><div class="thumb">${c.icon}</div><div class="grow"><b>${c.name}</b><div class="sub">${c.km}km · ${c.time}</div>${badges(c)}</div></div>`;
+}
+function renderHome(){
+  let r=''; for(let h=12;h<21;h++) r+=`<i class="${h>=15&&h<19?'r':''}"></i>`;
+  $('rainbar').innerHTML=r;
+  $('homeCourses').innerHTML=[courses[4],courses[1]].map(courseCard).join('');
+  $('myStat').textContent=`다운로드 ${downloaded.size}개 · 완주 ${stamps}개`;
+}
+function toggleLegend(){ if($('s-list').classList.contains('on')||true){ const l=$('legend'); l.style.display = l.style.display==='none'?'block':'none'; } }
+function renderList(){
+  const fs = filters.map(f=>`<button class="chip ${f===activeFilter?'on':''}" onclick="setFilter('${f}')">${f}</button>`).join('')
+    + `<button class="chip ${sortRain?'on':''}" onclick="toggleSort()">☔ 날씨 추천순</button>`;
+  $('chips').innerHTML=fs;
+  let list=courses.filter(c=>{
+    if(activeFilter==='전체') return true;
+    if(activeFilter==='가족') return c.family;
+    if(activeFilter==='쉬움') return c.level==='쉬움';
+    return c.type.includes(activeFilter);
+  });
+  if(sortRain) list=[...list].sort((a,b)=>lvRank[a.rain]-lvRank[b.rain]);
+  $('count').textContent=`${list.length}개 코스`+(sortRain?' · 비 예보 기준 안전한 순':'');
+  $('courseList').innerHTML=list.length?list.map(courseCard).join(''):'<div class="sub">조건에 맞는 코스가 없어요.</div>';
+}
+function setFilter(f){ activeFilter=f; renderList(); }
+function toggleSort(){ sortRain=!sortRain; renderList(); }
+
+function baseMap(big){
+  const h=big?300:150;
+  return `<rect width="320" height="${h}" fill="#e7f2f4"/>
+  <path d="M0 ${h*0.82} Q 80 ${h*0.7} 160 ${h*0.85} T 320 ${h*0.78} L320 ${h} L0 ${h} Z" fill="#bfe3ee"/>`;
+}
+function openCourse(id){
+  cur=courses.find(c=>c.id===id);
+  $('dName').textContent=cur.name;
+  $('dMap').innerHTML=baseMap(false)+`<path d="M30 120 C 80 20, 130 130, 180 70 S 270 30, 295 100" fill="none" stroke="#0b6e8a" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="120" r="7" fill="#2f9e44"/><text x="42" y="124" font-size="11" fill="#1d2b31">출발</text><circle cx="295" cy="100" r="7" fill="#d9480f"/><text x="262" y="92" font-size="11" fill="#1d2b31">종점</text>`;
+  $('dKm').textContent=cur.km+'km'; $('dTime').textContent=cur.time; $('dLevel').textContent=cur.level;
+  $('dWarn').innerHTML=`<b style="font-size:13px">⚠ 주의 구간</b><div class="sub">${cur.warn}</div>`;
+  $('dView').textContent=cur.view; $('dBus').textContent=cur.bus;
+  updateDlBtn(); $('dlBar').style.display='none'; go('detail');
+}
+function updateDlBtn(){
+  const b=$('dlBtn'); b.disabled=false; const d=downloaded.has(cur.id);
+  b.textContent=d?'✅ 저장 완료':'⬇ 오프라인 저장 (86MB)';
+  $('dStatus').textContent=d?'⬇ 저장됨':'저장 안 됨'; $('dStatus').style.background=d?'var(--ok)':'#90a4ae';
+}
+function download(cb){
+  if(typeof cb!=='function') cb=null;
+  if(downloaded.has(cur.id)){ toast('이미 저장된 코스예요'); cb&&cb(); return; }
+  $('dlBar').style.display='block'; $('dlFill').style.width='0'; $('dlBtn').disabled=true;
+  let p=0; const iv=setInterval(()=>{ p+=20; $('dlFill').style.width=p+'%'; if(p>=100){ clearInterval(iv); downloaded.add(cur.id); updateDlBtn(); toast('오프라인 지도를 저장했어요'); setTimeout(()=>$('dlBar').style.display='none',400); cb&&cb(); } },200);
+}
+
+/* 걷기 */
+function startWalk(){
+  if(!downloaded.has(cur.id)){
+    ask('신호가 약한 구간이 있어요','산길과 해안 구간에서는 휴대폰 신호가 끊길 수 있어요.<br>지금 오프라인 지도를 저장할까요? (86MB)',[
+      {label:'저장하고 시작', fn:()=>download(()=>beginWalk())},
+      {label:'그냥 시작', cls:'sec', fn:()=>beginWalk()}
+    ]); return;
+  }
+  beginWalk();
+}
+function beginWalk(){
+  walking=true; paused=false; progress=0; bat=62; offline=false; offRoute=false; detour=false; guide=''; lowPower=false; batShown=false; rainShown=false; night=false; sunBase=160; facSel=null; facFilter='전체';
+  $('s-walk').classList.remove('night'); $('pauseBtn').textContent='⏸';
+  $('wName').textContent=cur.name;
+  $('wMap').innerHTML=baseMap(true)+`<path id="routeP" d="${bigD}" fill="none" stroke="#0b6e8a" stroke-width="4" stroke-linecap="round"/>
+    <path id="riskA" d="${bigD}" fill="none" stroke="#e8a317" stroke-width="7" stroke-linecap="round" style="display:none"/>
+    <path id="riskB" d="${bigD}" fill="none" stroke="#d9480f" stroke-width="7" stroke-linecap="round" style="display:none"/>
+    <circle cx="30" cy="250" r="7" fill="#2f9e44"/><circle cx="295" cy="200" r="7" fill="#d9480f"/>
+    <g id="mk"></g>
+    <line id="backLine" x1="0" y1="0" x2="0" y2="0" stroke="#d9480f" stroke-width="3" stroke-dasharray="5 4" style="display:none"/>
+    <circle id="me" cx="30" cy="250" r="9" fill="#0b6e8a" stroke="#fff" stroke-width="3"/>`;
+  const L=$('routeP').getTotalLength();
+  if(cur.rain){
+    const a=$('riskA'); a.style.display=''; a.setAttribute('stroke-dasharray',`${L*0.1} ${L}`); a.setAttribute('stroke-dashoffset',-L*0.2);
+    const b=$('riskB'); b.style.display=''; b.setAttribute('stroke-dasharray',`${L*0.12} ${L}`); b.setAttribute('stroke-dashoffset',-L*0.42);
+    $('wLegend').style.display='block';
+  } else $('wLegend').style.display='none';
+  hideOv(); setMode(false);
+  clearInterval(timer);
+  timer=setInterval(tick,700);
+  drawWalk(); go('walk');
+  toast(downloaded.has(cur.id)?'오프라인 지도로 안내합니다':'신호가 약한 구간에선 지도가 멈출 수 있어요');
+}
+function tick(){
+  if(paused||!walking) return;
+  if(offRoute) return;                       // 이탈 중에는 진행 멈춤
+  if(progress<100){
+    progress=Math.min(100,progress+1.5);
+    bat=Math.max(5,bat-(lowPower?0.05:0.2));
+    if(cur.rain && !rainShown && progress>=36){ rainShown=true; $('rainDist').textContent='300m'; showOv('ovRain'); }
+    if(bat<=20 && !batShown && !lowPower){ batShown=true; $('batNum').textContent=Math.round(bat); showOv('ovBat'); }
+    drawWalk();
+    if(progress>=100) arrive();
+  }
+}
+function mins(){ return Math.max(0,Math.round(sunBase-progress*1.2)); }
+function drawWalk(){
+  $('wFill').style.width=progress+'%';
+  $('wKm').textContent=(cur.km*progress/100).toFixed(1)+'km';
+  $('wBat').textContent=Math.round(bat)+'%';
+  const m=mins(); $('wSun').textContent=Math.floor(m/60)+'h '+(m%60)+'m';
+  const rem=Math.round(cur.mins*(100-progress)/100), ok=rem<=m;
+  $('wEta').innerHTML=`종점까지 약 ${Math.floor(rem/60)}h ${rem%60}m · `+(ok?'<b style="color:#2f9e44">일몰 전 도착 가능 ✅</b>':'<b style="color:#d9480f">일몰 전 도착 어려움 ⚠</b>');
+  if(m<=0 && !night){ night=true; $('s-walk').classList.add('night'); toast('🌙 야간 화면으로 전환했어요'); }
+  const me=$('me');
+  if(me){
+    const p=$('routeP'); const pt=p.getPointAtLength(p.getTotalLength()*progress/100);
+    let x=pt.x,y=pt.y; const bl=$('backLine');
+    if(offRoute){ x=pt.x-34; y=pt.y+26; bl.style.display=''; bl.setAttribute('x1',x); bl.setAttribute('y1',y); bl.setAttribute('x2',pt.x); bl.setAttribute('y2',pt.y); }
+    else bl.style.display='none';
+    me.setAttribute('cx',x); me.setAttribute('cy',y); me.setAttribute('fill',offRoute?'#d9480f':'#0b6e8a');
+  }
+  let card;
+  if(offRoute) card='↩ 경로까지 <b>60m</b> · 북동쪽으로 돌아가세요';
+  else if(guide) card=`🧭 <b>${guide}</b>로 안내 중`;
+  else if(detour) card='🔀 <b>우회로</b> 안내 중 · 해안 데크 경유 (+400m)';
+  else card=`➡ 다음 간세까지 <b>${Math.max(40,Math.round(320-(progress%20)*16))}m</b> · 우회전`;
+  $('wNextCard').innerHTML=card;
+  $('wNextCard').style.borderColor=offRoute?'var(--warn)':'';
+}
+
+/* 오버레이 */
+const OVS=['ovNet','ovOff','ovRain','ovSun','ovBat'];
+function hideOv(){ OVS.forEach(i=>$(i).classList.remove('show')); }
+function showOv(id){ $(id).classList.add('show'); }
+function hideOne(id){ $(id).classList.remove('show'); }
+function setMode(off){
+  offline=off; $('wMode').textContent=off?'✈ 오프라인':'● GPS'; $('net').textContent=off?'✈ 신호 없음':'LTE ▮▮▮';
+  const n=$('ovNet'); const saved=downloaded.has(cur.id);
+  if(off){
+    n.style.background=saved?'#2f7d4a':'#b3261e';
+    n.innerHTML=saved?'<b>✈ 오프라인 · 저장된 지도로 안내 중 ✅</b>':'<b>✈ 오프라인 · 지도를 불러올 수 없어요 ⚠</b><div style="margin-top:3px">저장하지 않은 코스예요. 신호가 잡히면 다시 시도해요.</div>';
+    n.classList.add('show');
+    $('wMapWrap').style.opacity=saved?1:.45;
+  } else { n.classList.remove('show'); $('wMapWrap').style.opacity=1; }
+}
+function backToRoute(){ offRoute=false; hideOne('ovOff'); drawWalk(); toast('✅ 경로로 돌아왔어요'); }
+function rainAct(a){
+  hideOne('ovRain');
+  if(a==='detour'){ detour=true; guide=''; toast('우회로로 안내합니다 (+400m)'); drawWalk(); }
+  if(a==='go'){ toast('조심해서 걸으세요. 미끄러운 구간이에요'); }
+  if(a==='shelter'){ facFilter='쉼터'; openFacility(); }
+}
+function sunAct(a){
+  hideOne('ovSun');
+  if(a==='exit'){ guide='탈출 지점(월평 정류장 650m)'; detour=false; setMarker('🚏'); toast('가까운 탈출 지점으로 안내합니다'); }
+  if(a==='short'){ guide='종점 최단 경로'; detour=false; setMarker('🏁',295,200); toast('최단 경로로 안내합니다'); }
+  drawWalk();
+}
+function lowPowerOn(){ lowPower=true; hideOne('ovBat'); $('wMode').textContent=offline?'✈ 오프라인':'🔋 절전'; toast('저전력 모드: 화면 밝기·지도 갱신을 줄였어요'); }
+function setMarker(ic,x,y){ $('mk').innerHTML=`<circle cx="${x||235}" cy="${y||150}" r="14" fill="#fff" stroke="#2f9e44" stroke-width="3"/><text x="${(x||235)-8}" y="${(y||150)+6}" font-size="16">${ic}</text>`; }
+
+/* 쉼터·화장실 */
+function openFacility(){ renderFac(); $('facSheet').classList.add('show'); }
+function closeFacility(){ $('facSheet').classList.remove('show'); }
+function renderFac(){
+  const cats=['전체','화장실','카페','쉼터'];
+  $('facChips').innerHTML=cats.map(c=>`<button class="chip ${c===facFilter?'on':''}" onclick="facFilter='${c}';renderFac()">${c}</button>`).join('');
+  let list=facilities.filter(f=>facFilter==='전체'||f.t===facFilter);
+  list=[...list].sort((a,b)=>(b.cover-a.cover)||(a.d-b.d));
+  $('facList').innerHTML=list.map((f,i)=>{
+    const idx=facilities.indexOf(f), sel=facSel===idx;
+    return `<div class="card" style="cursor:pointer" onclick="facSel=${idx};renderFac()">
+      <div class="row"><span style="font-size:20px">${f.ic}</span><div class="grow"><b>${f.n}</b> ${f.cover?'<span class="tag t-blue" style="margin:0">☔ 비 가림</span>':''}<div class="sub">${f.d}m · ${f.x}</div></div></div>
+      ${sel?`<button class="btn sm" style="margin-top:8px" onclick="event.stopPropagation();facGuide(${idx})">길 안내 시작</button>`:''}</div>`;
+  }).join('')||'<div class="sub">주변에 해당 시설이 없어요.</div>';
+}
+function facGuide(i){ const f=facilities[i]; guide=f.n+` (${f.d}m)`; detour=false; setMarker(f.ic); closeFacility(); drawWalk(); toast(`${f.n}(으)로 길 안내를 시작해요`); }
+
+/* 일시정지·종료·도착 */
+function togglePause(){
+  if(!walking) return; paused=!paused; $('pauseBtn').textContent=paused?'▶':'⏸'; toast(paused?'일시정지했어요':'다시 걷기 시작');
+}
+function endAsk(){
+  ask('걷기를 종료할까요?',`여기까지 <b>${(cur.km*progress/100).toFixed(1)}km</b> 걸었어요.<br>기록을 저장하고 종료할까요?`,[
+    {label:'계속 걷기', cls:'sec'},
+    {label:'저장 후 종료', fn:()=>finish(false)}
+  ]);
+}
+function arrive(){
+  clearInterval(timer);
+  ask('도착했어요! 🎉','종점에 도착했어요. 완주 처리하고 스탬프를 받을까요?',[
+    {label:'완주 처리', fn:()=>finish(true)},
+    {label:'조금 더 걷기', cls:'sec', fn:()=>{ progress=99.5; timer=setInterval(tick,700); }}
+  ]);
+}
+function finish(full){
+  if(!walking) return;
+  walking=false; clearInterval(timer); closeFacility(); hideOv();
+  if(full && !done.has(cur.id)){ done.add(cur.id); stamps++; }
+  lastDone={c:cur, full, km:(cur.km*(full?100:progress)/100).toFixed(1)};
+  go('record'); toast(full?'🎉 완주! 스탬프를 획득했어요':'기록을 저장했어요');
+}
+function renderRecord(){
+  const d=lastDone;
+  $('doneCard').innerHTML=d?(d.full
+    ?`<div class="stamp">🏅</div><b>${d.c.name} 완주!</b><div class="sub">${d.km}km · 걸음 ${Math.round(d.km*1380).toLocaleString()}</div><button class="btn" style="margin-top:10px" onclick="shareCard()">인증 카드 만들기</button>`
+    :`<b>${d.c.name}</b><div class="sub">${d.km}km 걸었어요 · 기록 저장됨 (완주 전)</div>`)
+    :'<div class="sub">아직 이번 여행의 걷기 기록이 없어요.</div>';
+  let g=''; for(let i=1;i<=10;i++) g+=`<div style="font-size:22px;opacity:${i<=stamps?1:.2}">${i<=stamps?'🏅':'⭕'}</div>`;
+  $('stampGrid').innerHTML=g; $('stampCount').textContent=`총 완주 ${stamps}개 / 26개 코스 (예시)`;
+}
+function shareCard(){
+  const d=lastDone;
+  ask('인증 카드 미리보기',`<div style="background:linear-gradient(135deg,#0b6e8a,#2b9bb8);color:#fff;border-radius:12px;padding:14px;text-align:center"><div style="font-size:34px">🏅</div><b>${d.c.name}</b><div style="font-size:12px;margin-top:4px">${d.km}km · 제주 올레 완주</div><svg viewBox="0 0 320 90" style="width:100%;margin-top:6px"><path d="M10 70 C 60 5, 110 85, 160 40 S 260 10, 310 60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>`,[
+    {label:'공유하기', fn:()=>toast('공유 시트를 열었어요 (예시)')},
+    {label:'이미지로 저장', cls:'sec', fn:()=>toast('갤러리에 저장했어요 (예시)')}
+  ]);
+}
+
+/* 데모 */
+function demo(kind){
+  if(!walking){ toast('먼저 코스를 선택해 걷기를 시작하세요'); return; }
+  go('walk');
+  if(kind==='off'){ offRoute=true; showOv('ovOff'); drawWalk(); toast('📳 진동 알림'); }
+  if(kind==='rain'){ $('rainDist').textContent='300m'; showOv('ovRain'); }
+  if(kind==='sun'){
+    sunBase=40+progress*1.2; bat=18; batShown=true; $('batNum').textContent=18;
+    const rem=Math.round(cur.mins*(100-progress)/100);
+    $('sunMsg').textContent=rem<=40?'지금 속도면 일몰 전에 도착할 수 있어요.':'일몰 전 도착이 어려울 수 있어요. 대응 방법을 골라 주세요.';
+    showOv('ovSun'); showOv('ovBat'); drawWalk();
+  }
+  if(kind==='night'){ sunBase=progress*1.2; drawWalk(); }
+  if(kind==='offline'){ setMode(true); }
+  if(kind==='online'){ setMode(false); toast('신호가 복구됐어요'); }
+  if(kind==='finish'){ progress=100; drawWalk(); arrive(); }
+}
+
+(function clock(){ const d=new Date(); $('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); setTimeout(clock,30000); })();
+renderHome();
+</script>
+</body>
+</html>

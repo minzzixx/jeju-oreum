@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>올레길 지도 앱 와이어프레임</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: #eceff1; color: #263238; padding: 32px 20px 60px; }
+  h1 { text-align: center; font-size: 24px; margin-bottom: 6px; }
+  .sub { text-align: center; color: #607d8b; font-size: 13px; margin-bottom: 36px; }
+  .flow { text-align: center; font-size: 13px; color: #455a64; margin-bottom: 40px; }
+  .flow b { background: #fff; border: 1px solid #b0bec5; border-radius: 12px; padding: 3px 10px; margin: 0 2px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 40px 32px; justify-content: center; }
+  .item { width: 300px; }
+  .item h2 { font-size: 15px; margin-bottom: 2px; }
+  .item .ref { font-size: 11px; color: #78909c; margin-bottom: 10px; }
+  .phone { width: 300px; height: 600px; background: #fff; border: 2px solid #37474f; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  .status { height: 24px; background: #cfd8dc; font-size: 10px; display: flex; justify-content: space-between; padding: 5px 14px; color: #455a64; }
+  .header { padding: 10px 14px; font-weight: bold; font-size: 15px; border-bottom: 1px solid #cfd8dc; display: flex; justify-content: space-between; align-items: center; }
+  .body { flex: 1; padding: 12px 14px; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+  .tabbar { height: 52px; border-top: 1px solid #b0bec5; display: flex; background: #fafafa; }
+  .tabbar div { flex: 1; text-align: center; font-size: 10px; padding-top: 8px; color: #78909c; }
+  .tabbar div.on { color: #263238; font-weight: bold; }
+  .tabbar div span { display: block; font-size: 16px; }
+  .box { border: 1.5px solid #90a4ae; border-radius: 8px; padding: 8px 10px; font-size: 12px; background: #fff; }
+  .gray { background: #eceff1; }
+  .dash { border-style: dashed; }
+  .map { background: repeating-linear-gradient(45deg,#eceff1,#eceff1 8px,#e3e8eb 8px,#e3e8eb 16px); border: 1.5px solid #90a4ae; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #78909c; font-size: 12px; position: relative; }
+  .btn { background: #455a64; color: #fff; border-radius: 8px; text-align: center; padding: 9px; font-size: 13px; font-weight: bold; }
+  .btn.sec { background: #fff; color: #455a64; border: 1.5px solid #455a64; }
+  .btn.warn { background: #e65100; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .chip { display: inline-block; border: 1.5px solid #90a4ae; border-radius: 14px; padding: 3px 9px; font-size: 11px; margin: 0 4px 4px 0; }
+  .chip.on { background: #455a64; color: #fff; border-color: #455a64; }
+  .tag { font-size: 10px; border-radius: 4px; padding: 1px 6px; color: #fff; }
+  .t-warn { background: #e65100; } .t-ok { background: #2e7d32; } .t-mid { background: #f9a825; color:#333; }
+  .small { font-size: 11px; color: #607d8b; }
+  .big { font-size: 20px; font-weight: bold; }
+  .center { text-align: center; }
+  .alert { position: absolute; left: 12px; right: 12px; top: 60px; background: #e65100; color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 12px; z-index: 5; }
+  .fab { position: absolute; right: 12px; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 2px solid #455a64; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; text-align: center; line-height: 1.1; }
+  .note { max-width: 960px; margin: 48px auto 0; background: #fff; border: 1px solid #cfd8dc; border-radius: 10px; padding: 18px 24px; font-size: 13px; line-height: 1.7; }
+  .note h3 { margin-bottom: 6px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>올레길 지도 앱 와이어프레임</h1>
+<p class="sub">기능 명세서(F-01 ~ F-13) 기준 · 저해상도 초안 · 6개 화면</p>
+<p class="flow"><b>홈</b> → <b>코스 목록</b> → <b>코스 상세</b> → <b>걷기</b> → <b>우천 경고</b> / <b>완주 기록</b></p>
+
+<div class="screens">
+
+<!-- 1. 홈 -->
+<div class="item">
+  <h2>① 홈</h2><div class="ref">F-07 날씨 추천 · F-08 일몰 안내</div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>LTE ▮▮▮</span></div>
+    <div class="header"><span>제주 올레</span><span class="small">🔔 ⚙</span></div>
+    <div class="body">
+      <div class="box gray">
+        <div class="small">서귀포시 · 지금</div>
+        <div class="row" style="align-items:center">
+          <div><span class="big">🌧 18°</span><div class="small">오후 3시부터 비</div></div>
+          <div class="small" style="text-align:right">🌅 일몰 18:42<br>(3시간 12분 남음)</div>
+        </div>
+      </div>
+      <div class="box dash"><b>⚠ 오늘은 비 예보</b><div class="small">우천 대체 코스를 추천해요</div></div>
+      <div><b style="font-size:13px">오늘의 추천 코스</b></div>
+      <div class="box">
+        <div class="row" style="align-items:center">
+          <div class="map" style="flex:0 0 70px;height:56px">지도</div>
+          <div style="flex:1"><b>7코스 (일부)</b><div class="small">8.2km · 2시간 30분 · 보통</div><span class="tag t-mid">비 주의 구간 1</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="row" style="align-items:center">
+          <div class="map" style="flex:0 0 70px;height:56px">지도</div>
+          <div style="flex:1"><b>우천 대체: 숲길 코스</b><div class="small">4.5km · 1시간 20분 · 쉬움</div><span class="tag t-ok">쉼터 3곳</span></div>
+        </div>
+      </div>
+      <div class="box gray"><b style="font-size:13px">내 코스</b><div class="small">다운로드 2개 · 진행 중 0개 · 완주 3개</div></div>
+    </div>
+    <div class="tabbar"><div class="on"><span>🏠</span>홈</div><div><span>🗺</span>코스</div><div><span>🚶</span>걷기</div><div><span>🏅</span>기록</div></div>
+  </div>
+</div>
+
+<!-- 2. 코스 목록 -->
+<div class="item">
+  <h2>② 코스 목록</h2><div class="ref">F-04 상세 정보 · F-05 날씨 경고 아이콘</div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>LTE ▮▮▮</span></div>
+    <div class="header"><span>코스</span><span class="small">🔍</span></div>
+    <div class="body">
+      <div>
+        <span class="chip on">전체</span><span class="chip">올레길</span><span class="chip">오름</span><span class="chip">해안</span>
+        <span class="chip">가족</span><span class="chip">쉬움</span><span class="chip">전망</span>
+      </div>
+      <div class="box">
+        <div class="row"><b>1코스 시흥~광치기</b><span class="small" style="text-align:right">⬇ 다운로드</span></div>
+        <div class="small">15.1km · 4시간 30분 · 보통</div>
+        <span class="tag t-ok">가족 가능</span> <span class="tag t-mid">☔ 비 주의</span>
+      </div>
+      <div class="box">
+        <div class="row"><b>7코스 외돌개~월평</b><span class="small" style="text-align:right">⬇ 완료</span></div>
+        <div class="small">17.6km · 5시간 · 어려움</div>
+        <span class="tag t-warn">⚠ 위험 구간 2</span>
+      </div>
+      <div class="box">
+        <div class="row"><b>용눈이오름</b><span class="small" style="text-align:right">⬇</span></div>
+        <div class="small">1.8km · 50분 · 쉬움</div>
+        <span class="tag t-ok">가족 가능</span> <span class="tag t-ok">일몰 명소</span>
+      </div>
+      <div class="box">
+        <div class="row"><b>10코스 화순~모슬포</b><span class="small" style="text-align:right">⬇</span></div>
+        <div class="small">15.6km · 4시간 30분 · 보통</div>
+        <span class="tag t-mid">☔ 비 주의</span>
+      </div>
+    </div>
+    <div class="tabbar"><div><span>🏠</span>홈</div><div class="on"><span>🗺</span>코스</div><div><span>🚶</span>걷기</div><div><span>🏅</span>기록</div></div>
+  </div>
+</div>
+
+<!-- 3. 코스 상세 -->
+<div class="item">
+  <h2>③ 코스 상세</h2><div class="ref">F-02 오프라인 · F-04 상세 · F-09 전망 포인트</div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>LTE ▮▮▮</span></div>
+    <div class="header"><span>‹ 7코스 외돌개~월평</span></div>
+    <div class="body">
+      <div class="map" style="height:130px">경로 미리보기 (출발 ● ~ 종점 ★)</div>
+      <div class="row">
+        <div class="box center"><div class="small">거리</div><b>17.6km</b></div>
+        <div class="box center"><div class="small">시간</div><b>5시간</b></div>
+        <div class="box center"><div class="small">난이도</div><b>어려움</b></div>
+      </div>
+      <div class="box"><b>⚠ 주의 구간</b><div class="small">해안 암반 2.1km(비 오면 미끄러움) · 계단 구간 0.4km</div></div>
+      <div class="box"><b>🌅 전망 포인트</b><div class="small">외돌개 · 법환포구 (일몰 추천 17:30~)</div></div>
+      <div class="box"><b>🚌 교통</b><div class="small">출발: 외돌개 정류장 · 종점: 월평 마을 버스 이용</div></div>
+      <div class="row"><div class="btn sec">⬇ 오프라인 (86MB)</div><div class="btn">걷기 시작</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 걷기 화면 -->
+<div class="item">
+  <h2>④ 걷기 화면</h2><div class="ref">F-01 지도 · F-03 위치 · F-06 편의시설 · F-08 일몰</div>
+  <div class="phone">
+    <div class="status"><span>14:20</span><span>✈ 오프라인 ▮▮▯</span></div>
+    <div class="header"><span>7코스 걷는 중</span><span class="small">⏸</span></div>
+    <div class="body" style="padding:0;gap:0">
+      <div class="map" style="flex:1;border-radius:0;border-width:0 0 1.5px 0">
+        <div style="position:absolute;top:10px;left:10px;right:10px" class="box gray small">다음 간세까지 320m · 우회전</div>
+        <div style="font-size:22px">📍</div>
+        <div class="fab" style="bottom:122px">편의<br>시설</div>
+        <div class="fab" style="bottom:68px">내<br>위치</div>
+      </div>
+      <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
+        <div class="row">
+          <div class="box center"><div class="small">진행</div><b>6.4/17.6km</b></div>
+          <div class="box center"><div class="small">🌅 일몰까지</div><b>2h 40m</b></div>
+        </div>
+        <div class="row"><div class="btn sec">🚻 화장실 120m</div><div class="btn sec">☕ 카페 400m</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. 걷기 - 경고 -->
+<div class="item">
+  <h2>⑤ 경로 이탈 · 우천 경고</h2><div class="ref">F-03 이탈 알림 · F-05 위험 구간 · F-11 야간</div>
+  <div class="phone">
+    <div class="status"><span>16:05</span><span>✈ 오프라인 ▮▯▯</span></div>
+    <div class="alert"><b>⚠ 경로에서 벗어났어요 (42m)</b><div style="margin-top:6px;font-size:11px">진동 알림 · 북동쪽 60m에 경로가 있어요</div></div>
+    <div class="header"><span>7코스 걷는 중</span><span class="small">⏸</span></div>
+    <div class="body" style="padding:0;gap:0">
+      <div class="map" style="flex:1;border-radius:0;border-width:0 0 1.5px 0">
+        <div style="font-size:12px;position:absolute;top:92px;left:30px;right:30px" class="box">🌧 앞 구간 해안 암반 <span class="tag t-warn">위험</span><div class="small">300m 앞 · 우회로 보기</div></div>
+        <div style="font-size:22px;margin-top:70px">📍 ↗</div>
+      </div>
+      <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
+        <div class="btn warn">경로로 돌아가기 (↗ 60m)</div>
+        <div class="row"><div class="btn sec">우회로 안내</div><div class="btn sec">가까운 쉼터</div></div>
+        <div class="small center">🔋 배터리 18% · 저전력 모드 켜기</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. 완주/기록 -->
+<div class="item">
+  <h2>⑥ 완주 · 기록</h2><div class="ref">F-12 기록·스탬프 · F-13 인증 공유</div>
+  <div class="phone">
+    <div class="status"><span>19:10</span><span>LTE ▮▮▮</span></div>
+    <div class="header"><span>🎉 7코스 완주!</span></div>
+    <div class="body">
+      <div class="box gray center" style="padding:20px 10px">
+        <div style="font-size:40px">🏅</div>
+        <b>스탬프 획득</b>
+        <div class="small">총 완주 4개 / 26개 코스</div>
+      </div>
+      <div class="row">
+        <div class="box center"><div class="small">거리</div><b>17.6km</b></div>
+        <div class="box center"><div class="small">시간</div><b>5h 12m</b></div>
+        <div class="box center"><div class="small">걸음</div><b>24,310</b></div>
+      </div>
+      <div class="map" style="height:90px">내가 걸은 경로</div>
+      <div class="box dash center small">📷 사진 추가 (선택)</div>
+      <div class="btn">인증 카드 공유</div>
+      <div class="btn sec">기록에 저장</div>
+    </div>
+    <div class="tabbar"><div><span>🏠</span>홈</div><div><span>🗺</span>코스</div><div><span>🚶</span>걷기</div><div class="on"><span>🏅</span>기록</div></div>
+  </div>
+</div>
+
+</div>
+
+<div class="note">
+  <h3>화면 설계 메모</h3>
+  <ul style="margin-left:18px">
+    <li><b>화면 ④⑤ 걷기 화면</b>은 오프라인에서도 동작해야 하므로 상단에 오프라인 상태를 표시하고, 우천·장갑 착용을 고려해 버튼을 크게 배치했습니다.</li>
+    <li><b>경고는 색(주황)과 문구, 진동을 함께</b> 사용해 비 오는 상황에서도 놓치지 않도록 했습니다.</li>
+    <li>하단 탭은 홈·코스·걷기·기록 4개로 구성했습니다. 아직 반영하지 않은 기능: 다국어(F-14), 설정 화면, 교통 연계 상세(F-10).</li>
+    <li>수치(42m, 86MB 등)는 예시 값이며 실제 데이터가 아닙니다.</li>
+  </ul>
+</div>
+
+</body>
+</html>

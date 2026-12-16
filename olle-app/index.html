@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>제주 올레 말래? — 앱 화면</title>
+<style>
+:root{--sea:#1F7A8C;--citrus:#F29F3D;--basalt:#2E3A40;--sunset:#FFF4E0;--warn:#C8402F;--line:#eadfca}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;background:#d9e6e8;color:var(--basalt);display:flex;justify-content:center;align-items:center}
+#phone{width:390px;height:844px;max-height:100vh;background:var(--sunset);position:relative;overflow:hidden;border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+@media(max-width:430px){body{background:var(--sunset)}#phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+.screen{display:none;flex:1;flex-direction:column;overflow-y:auto;min-height:0}
+.screen.on{display:flex}
+.pad{padding:20px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 4px}
+.sub{color:#5b6a71;font-size:14px;margin:0 0 14px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 18px;min-height:48px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--basalt);outline-offset:2px}
+button:active{transform:scale(.97)}
+.b-main{background:var(--sea);color:#fff}.b-sub{background:var(--citrus);color:var(--basalt)}
+.b-line{background:#fff;color:var(--sea);border:2px solid var(--sea)}.b-warn{background:var(--warn);color:#fff}
+.b-full{width:100%;margin-top:8px}
+.back{background:none;color:var(--sea);padding:8px 0;min-height:40px;text-align:left}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--sea);color:var(--sea);margin:0 6px 6px 0}
+.badge.rain{border-color:var(--citrus);color:#9a5b0a}
+.badge.dark{background:var(--basalt);color:#fff;border-color:var(--basalt)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;text-align:left;width:100%;font-weight:400;display:block;color:inherit}
+.card b{font-size:17px}
+.bubble{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--citrus);display:grid;place-items:center;font-size:22px}
+.say{background:#fff;border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:15px;border:1px solid var(--line)}
+.say.safe{background:#fde6e2;border-left:5px solid var(--warn)}
+/* 하단 탭 */
+nav{display:none;background:#fff;border-top:1px solid var(--line)}
+nav.on{display:flex}
+nav button{flex:1;background:none;border-radius:0;color:#6a7a81;font-size:12px;padding:8px 0;min-height:56px}
+nav button.cur{color:var(--sea)}
+nav button span{display:block;font-size:20px}
+/* 오프닝 */
+#s-intro{background:linear-gradient(180deg,#1F7A8C 0%,#7fc4cf 55%,#FFF4E0 100%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:30px;position:relative;overflow:hidden}
+#s-intro.on{display:flex}
+.island{width:230px;height:120px;background:var(--basalt);border-radius:120px 120px 20px 20px;position:relative;margin:20px 0;animation:rise 1.6s ease-out both}
+.island:after{content:"";position:absolute;left:50%;top:-34px;margin-left:-45px;border:45px solid transparent;border-bottom:50px solid var(--basalt);border-top:0}
+.horse{font-size:46px;animation:walk 3s ease-in-out infinite alternate}
+@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes walk{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+@media(prefers-reduced-motion:reduce){.island,.horse{animation:none}}
+#s-intro h1{font-size:34px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* 홈 날씨 */
+.weather{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(160deg,#F29F3D,#1F7A8C);transition:background .3s}
+.weather.rain{background:linear-gradient(160deg,#5f7380,#2E3A40)}
+.weather.sunset{background:linear-gradient(160deg,#e8683f,#F29F3D)}
+.weather .t{font-size:44px;font-weight:800;line-height:1.1}
+.weather .r{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;background:#fff;border:1.5px solid var(--line);color:#5b6a71;padding:8px;min-height:40px;font-size:13px}
+.seg button.cur{background:var(--basalt);color:#fff;border-color:var(--basalt)}
+/* 걷기 */
+#s-walk{background:var(--basalt);color:#fff;padding:20px;text-align:center}
+#s-walk .big{font-size:48px;font-weight:800;color:var(--citrus)}
+.bar{height:14px;background:#4a5a62;border-radius:8px;overflow:hidden;margin:16px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--citrus);transition:width .4s}
+.alert{background:var(--warn);color:#fff;border-radius:14px;padding:14px;font-weight:700;margin-top:12px}
+#s-walk .b-line{background:transparent;color:#fff;border-color:#8fa1a9}
+#s-done{background:linear-gradient(180deg,#F29F3D,#e8683f);color:#fff;align-items:center;justify-content:center;text-align:center;padding:30px}
+#s-done.on{display:flex}
+.note{font-size:12px;color:#6a7a81;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cell{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.cell.lock{opacity:.45}.cell .e{font-size:34px}
+.toast{position:absolute;left:16px;right:16px;bottom:76px;background:var(--basalt);color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+.track{position:relative;height:34px;margin:6px 4px 0}
+.track:before{content:"";position:absolute;left:0;right:0;top:16px;height:4px;border-radius:2px;background:#4a5a62}
+.track .fill{position:absolute;left:0;top:16px;height:4px;border-radius:2px;background:var(--citrus);width:0;transition:width .4s}
+.track .h{position:absolute;top:0;font-size:22px;transform:translateX(-50%);transition:left .4s;left:0}
+.track .end{position:absolute;right:-4px;top:0;font-size:22px}
+.demo{background:none;color:#9fb0b7;font-size:12px;min-height:36px;padding:6px;font-weight:500;text-decoration:underline;width:100%}
+.rainline{background:#3b5160;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chk input{width:22px;height:22px;margin-top:1px;flex:none}
+.info{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;font-size:14px}
+.info b{font-size:16px}
+.warnbox{background:#fff1d6;border-left:5px solid var(--citrus);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+/* ---- UI 점검 반영: 대비·크기·위계 ---- */
+.sub{font-size:15px}
+.note{font-size:13px;color:#5b6a71}
+.badge{font-size:14px;padding:4px 11px}
+.say{font-size:16px}
+.card{font-size:15px}
+.seg button{min-height:48px;font-size:15px}
+.back{min-height:48px;padding:10px 4px;font-size:16px}
+nav button{font-size:13px}
+/* 날씨 카드: 흰 글씨가 4.5:1 이상 되도록 배경을 어둡게 */
+.weather{background:linear-gradient(160deg,#1F7A8C,#16606f)}
+.weather.rain{background:linear-gradient(160deg,#5f7380,#2E3A40)}
+.weather.sunset{background:linear-gradient(160deg,#B84A22,#8E3718)}
+.weather .r{font-size:15px;gap:8px 14px}
+.weather .lab{font-size:14px;opacity:.95}
+.weather .retry{margin-top:10px;background:#fff;color:var(--sea);min-height:48px;width:100%}
+/* 홈: 추천 카드를 주인공으로 */
+.card.hero{background:var(--sea);color:#fff;border-color:var(--sea);padding:20px;box-shadow:0 6px 16px rgba(31,122,140,.28)}
+.card.hero b{font-size:24px}
+.card.hero .kick{font-size:14px;font-weight:700;color:#FFD9A0;margin-bottom:4px}
+.card.hero .why{font-size:16px;margin:6px 0 12px;line-height:1.5}
+.card.hero .badge{background:#fff;color:var(--sea);border-color:#fff}
+.card.hero .cta{margin-top:10px;background:var(--citrus);color:var(--basalt);border-radius:14px;padding:14px;text-align:center;font-weight:800;font-size:17px;min-height:48px}
+details.try{margin-top:14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 14px}
+details.try summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:#5b6a71;cursor:pointer;font-size:15px}
+details.try .seg{margin:0 0 12px}
+/* 오프닝·완주: 흰 글씨 대비 확보 */
+#s-intro{background:linear-gradient(180deg,#16606f 0%,#1F7A8C 100%)}
+#s-intro p{font-size:17px}
+#s-done{background:linear-gradient(180deg,#B84A22,#8E3718)}
+#s-done .note{color:#fff;font-size:16px}
+/* 걷기: 큰 글씨, 큰 버튼, 버튼 사이 간격 */
+#s-walk .sub{font-size:16px}
+#s-walk #w-rest{min-height:64px;font-size:20px}
+#s-walk #w-end{min-height:56px;margin-top:24px;font-size:16px}
+#s-walk .demo{min-height:44px;font-size:13px;margin-top:12px}
+#s-walk .rainline{font-size:16px}
+#s-walk .alert{font-size:17px}
+a.linkbtn{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:14px;padding:14px 18px;min-height:48px;background:#fff;color:var(--sea);border:2px solid var(--sea);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="phone">
+
+<!-- 1 오프닝 -->
+<section class="screen on" id="s-intro" aria-label="오프닝">
+  <div class="horse" aria-hidden="true">🐴</div>
+  <div class="island" aria-hidden="true"></div>
+  <h1>제주 올레 말래?</h1>
+  <p style="margin:0 0 6px">"오늘도 바람이 좋네. 같이 걸을래?"</p>
+  <button class="b-sub b-full" data-go="home" style="max-width:260px;font-size:18px">같이 걸을래?</button>
+  <button class="back" data-go="home" style="color:#fff;margin-top:6px">바로 시작할게요</button>
+</section>
+
+<!-- 2 메인(홈) -->
+<section class="screen" id="s-home" aria-label="메인">
+  <div class="pad">
+    <h2>오늘 하늘은 이래요</h2>
+    <p class="sub" id="home-sub">날씨를 불러오는 중이에요…</p>
+    <div class="weather" id="wcard"></div>
+    <div class="bubble"><div class="avatar">🐴</div><div class="say" id="home-say"></div></div>
+    <div id="reco"></div>
+    <button class="b-line b-full" data-go="list">다른 코스 보기</button>
+    <details class="try">
+      <summary>다른 날씨로 체험해 보기</summary>
+      <div class="seg" role="group" aria-label="날씨 바꿔 보기">
+        <button data-w="clear" class="cur">맑음</button><button data-w="rain">비</button><button data-w="sunset">노을 임박</button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 3 코스 목록 -->
+<section class="screen" id="s-list" aria-label="코스 목록">
+  <div class="pad">
+    <h2>걸을 길 고르기</h2>
+    <p class="sub" id="list-sub">오늘 날씨에 맞는 길을 먼저 보여 드려요.</p>
+    <div class="seg" role="group" aria-label="필터" id="filters">
+      <button data-f="all" class="cur">전체</button><button data-f="short">짧게</button><button data-f="east">동쪽</button><button data-f="view">전망</button>
+    </div>
+    <div id="list"></div>
+    <p class="note" id="list-empty" hidden>이 조건에 맞는 길이 아직 없어요. 필터를 하나 풀어 볼까요?</p>
+  </div>
+</section>
+
+<!-- 4 코스 상세 -->
+<section class="screen" id="s-detail" aria-label="코스 상세">
+  <div class="pad" id="detail"></div>
+</section>
+
+<!-- 5 걷기 -->
+<section class="screen" id="s-walk" aria-label="걷기">
+  <div class="sub" style="color:#c9d4d9" id="w-name"></div>
+  <div class="sub" style="color:#c9d4d9;margin:0">일몰까지</div>
+  <div class="big" id="w-sun">1시간 12분</div>
+  <div class="sub" style="color:#c9d4d9;margin:4px 0 0" id="w-remain"></div>
+  <div class="track" aria-hidden="true"><div class="fill" id="w-bar"></div><div class="h" id="w-horse">🐴</div><div class="end">⛰️</div></div>
+  <div class="sub" style="color:#c9d4d9;margin-top:6px" id="w-info"></div>
+  <div class="rainline" id="w-rain" hidden>비가 오고 있어요. 젖은 길은 미끄러울 수 있으니 천천히 걸으세요.</div>
+  <div class="alert" id="w-alert" hidden></div>
+  <div class="bubble" style="text-align:left"><div class="avatar">🐴</div><div class="say" id="w-say" style="color:var(--basalt)"></div></div>
+  <button class="b-main b-full" id="w-rest" style="font-size:20px;padding:20px">잠깐 쉬어요</button>
+  <button class="b-line b-full" id="w-end">그만 걸을래요</button>
+  <button class="demo" id="w-off">[체험용] 길 이탈 알림 미리 보기</button>
+</section>
+
+<!-- 6 완주 연출 -->
+<section class="screen" id="s-done" aria-label="완주 연출">
+  <div style="font-size:70px" aria-hidden="true">🐴</div>
+  <h1 style="color:#fff">다 왔어요</h1>
+  <p>"잘 걸었수다! 오늘 길도 좋았어요."</p>
+  <p class="note" style="color:#fff">물 한 모금 마시고 쉬어요.</p>
+  <button class="b-main b-full" data-go="record" style="max-width:260px">기록 보기</button>
+  <button class="back" data-go="home" style="color:#fff">오늘은 여기까지</button>
+</section>
+
+<!-- 7 완주·기록 -->
+<section class="screen" id="s-record" aria-label="완주 기록">
+  <div class="pad" id="record"></div>
+</section>
+
+<!-- 8 도감 -->
+<section class="screen" id="s-dex" aria-label="도감">
+  <div class="pad">
+    <h2>길에서 만난 것들</h2>
+    <p class="sub" id="dex-sub">아직 비어 있어요. 길을 걸으면 하나씩 채워져요.</p>
+    <div class="grid" id="dex"></div>
+    <p class="note">걷는 중에는 신경 쓰지 않아도 돼요. 완주 후에 정리해 둘게요.</p>
+  </div>
+</section>
+
+<!-- 9 배지 -->
+<section class="screen" id="s-badge" aria-label="배지">
+  <div class="pad">
+    <h2>내가 걸은 길</h2>
+    <p class="sub" id="badge-sub">이 길을 완주하면 열려요.</p>
+    <div class="grid" id="badges"></div>
+  </div>
+</section>
+
+<!-- 출발 전 확인 -->
+<section class="screen" id="s-ready" aria-label="출발 전 확인">
+  <div class="pad" id="ready"></div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+<nav id="nav" aria-label="메뉴">
+  <button data-go="home"><span>🏠</span>홈</button>
+  <button data-go="list"><span>🧭</span>코스</button>
+  <button data-go="dex"><span>📖</span>도감</button>
+  <button data-go="badge"><span>🏅</span>배지</button>
+</nav>
+</div>
+
+<script>
+const DATA = {
+  "title": "제주 오름 6곳",
+  "note": "높이와 걷는 시간은 대략적인 값이며, 걷는 속도와 탐방로 상황에 따라 달라질 수 있습니다.",
+  "oreums": [
+    {
+      "id": "seongsan-ilchulbong",
+      "order": 1,
+      "name": "성산일출봉",
+      "location": {
+        "address": "서귀포시 성산읍 성산리",
+        "area": "제주 동쪽 끝"
+      },
+      "height": {
+        "elevationM": 182,
+        "relativeM": null
+      },
+      "walk": {
+        "toSummitMin": 25,
+        "toSummitMax": 25,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "왕복"
+      },
+      "season": {
+        "best": ["봄"],
+        "months": [3, 4],
+        "description": "입구 주변 유채꽃, 해돋이는 사계절 언제나"
+      },
+      "story": "거인 설문대할망이 바느질할 때 이 봉우리를 등잔받침으로 썼다는 전설이 전해집니다.",
+      "notice": null
+    },
+    {
+      "id": "saebyeol-oreum",
+      "order": 2,
+      "name": "새별오름",
+      "location": {
+        "address": "제주시 애월읍 봉성리",
+        "area": "제주 서쪽, 평화로 옆"
+      },
+      "height": {
+        "elevationM": 519,
+        "relativeM": 119
+      },
+      "walk": {
+        "toSummitMin": 20,
+        "toSummitMax": 30,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "둘레 한 바퀴"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [10, 11],
+        "description": "오름 전체가 은빛 억새로 덮임"
+      },
+      "story": "초저녁 하늘에 홀로 뜬 샛별처럼 들판에 외롭게 서 있다고 해서 '새별오름'이라는 이름이 붙었습니다.",
+      "notice": null
+    },
+    {
+      "id": "darangswi-oreum",
+      "order": 3,
+      "name": "다랑쉬오름",
+      "location": {
+        "address": "제주시 구좌읍 세화리",
+        "area": "제주 동쪽"
+      },
+      "height": {
+        "elevationM": 382,
+        "relativeM": 227
+      },
+      "walk": {
+        "toSummitMin": 30,
+        "toSummitMax": 30,
+        "fullCourseMin": 90,
+        "fullCourseLabel": "분화구 둘레길(약 1.5km) 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [],
+        "description": "억새와 맑은 하늘 아래 성산일출봉까지 보이는 전망"
+      },
+      "story": "분화구가 보름달처럼 둥글어 '달'을 뜻하는 옛말에서 이름이 왔다고 하며, '오름의 여왕'으로 불립니다.",
+      "notice": null
+    },
+    {
+      "id": "yongnuni-oreum",
+      "order": 4,
+      "name": "용눈이오름",
+      "location": {
+        "address": "제주시 구좌읍 종달리",
+        "area": "제주 동쪽"
+      },
+      "height": {
+        "elevationM": 248,
+        "relativeM": 88
+      },
+      "walk": {
+        "toSummitMin": 20,
+        "toSummitMax": 20,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "분화구 둘레 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [],
+        "description": "부드러운 능선에 억새가 물결침, 이른 아침 햇살이 들 때도 좋음"
+      },
+      "story": "용이 누워 있던 자리 같다, 또는 분화구가 용의 눈을 닮았다고 해서 '용눈이'라는 이름이 붙었다고 전해집니다.",
+      "notice": "훼손된 자연을 되살리기 위해 2021~2023년 출입을 막고 쉬게 했던 오름입니다. 정해진 탐방로로만 걷고, 가기 전에 출입 가능 여부를 확인해 주세요."
+    },
+    {
+      "id": "ttarabi-oreum",
+      "order": 5,
+      "name": "따라비오름",
+      "location": {
+        "address": "서귀포시 표선면 가시리",
+        "area": "제주 남동쪽 중산간"
+      },
+      "height": {
+        "elevationM": 342,
+        "relativeM": 107
+      },
+      "walk": {
+        "toSummitMin": 20,
+        "toSummitMax": 30,
+        "fullCourseMin": 60,
+        "fullCourseLabel": "세 분화구 둘레 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [10, 11],
+        "description": "제주에서 손꼽히는 억새 명소"
+      },
+      "story": "주변 오름들이 가족처럼 모여 있는 가운데 이 오름이 할아버지 격이라 '땅하래비(땅할아버지)'라 부르던 것이 '따라비'가 되었다고 합니다.",
+      "notice": null
+    },
+    {
+      "id": "abu-oreum",
+      "order": 6,
+      "name": "아부오름",
+      "location": {
+        "address": "제주시 구좌읍 송당리",
+        "area": "제주 동쪽 중산간"
+      },
+      "height": {
+        "elevationM": 301,
+        "relativeM": 51
+      },
+      "walk": {
+        "toSummitMin": 10,
+        "toSummitMax": 10,
+        "fullCourseMin": 40,
+        "fullCourseLabel": "분화구 둘레(약 1.4km) 포함"
+      },
+      "season": {
+        "best": ["가을"],
+        "months": [],
+        "description": "억새 사이로 분화구 안 둥근 삼나무 숲이 잘 보임"
+      },
+      "story": "제주말로 '아부'는 아버지를 뜻하는데, 아버지처럼 듬직하게 앉아 있는 모습이라 '아부오름'이라 불린다고 합니다.",
+      "notice": null
+    }
+  ]
+};
+const O = DATA.oreums;
+const $ = s => document.querySelector(s);
+let weather = 'clear', cur = null, filter = 'all', timer = null, prog = 0, hist = [], paused = false, LIVE = null, liveTried = false, sunAlerted = false, endArmed = null, wstate = 'loading';
+function fetchT(url, ms=6000){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(t)); }
+const SAMPLE_SUN_LEFT = 72; // 예시 데이터일 때 일몰까지 남은 분
+const fmt = m => m<=0 ? '지났어요' : (m>=60 ? `${Math.floor(m/60)}시간 ${m%60}분` : `${m}분`);
+const usingLive = () => LIVE && weather===LIVE.state;
+const sunLeft = () => usingLive() ? LIVE.sunLeft : SAMPLE_SUN_LEFT;
+// 높이·걷는 시간으로 계산한 대략적인 난이도 (공식 난이도 아님)
+function levelOf(o){
+  const rel=o.height.relativeM ?? o.height.elevationM, mx=o.walk.toSummitMax;
+  if(mx<=20 && rel<=100) return {name:'쉬움',kid:'아이와 가볍게 걷기 좋은 편이에요.'};
+  if(mx>=30 && rel>=200) return {name:'조금 힘듦',kid:'어린 아이에게는 힘들 수 있어요. 쉬어 가며 걸어요.'};
+  return {name:'보통',kid:'아이 걸음에 맞춰 쉬어 가며 걸어 보세요.'};
+}
+async function loadLive(){
+  if(liveTried) return; liveTried=true;
+  try{
+    const r=await fetchT('https://api.open-meteo.com/v1/forecast?latitude=33.25&longitude=126.56&current=temperature_2m,apparent_temperature,weather_code&daily=sunset,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1');
+    if(!r.ok) throw 0;
+    const j=await r.json(), c=j.current, code=c.weather_code;
+    const rainy=(code>=51&&code<=67)||(code>=80&&code<=82)||(code>=95&&code<=99);
+    const sunAt=new Date(j.daily.sunset[0]+'+09:00'), left=Math.round((sunAt-Date.now())/60000);
+    LIVE={temp:Math.round(c.temperature_2m),feel:Math.round(c.apparent_temperature),pop:j.daily.precipitation_probability_max[0],
+      sunset:j.daily.sunset[0].slice(11,16),sunLeft:left,rainy,code,
+      state: rainy?'rain':(left>0&&left<=90?'sunset':'clear')};
+    weather=LIVE.state;wstate='ok';
+    document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('cur',x.dataset.w===weather));
+    if(document.querySelector('#s-home.on'))weatherCard();
+  }catch(e){ LIVE=null; wstate='fail'; if(document.querySelector('#s-home.on'))weatherCard(); }
+}
+let done = {};
+try { done = JSON.parse(localStorage.getItem('olle-done') || '{}'); } catch(e){}
+const save = () => { try { localStorage.setItem('olle-done', JSON.stringify(done)); } catch(e){} };
+
+const W = {
+  clear:{t:'19°',d:'맑음',r:['체감 19°','강수확률 10%','일몰 17:32'],say:'구름이 걷혔어요. 오늘은 전망 좋은 길이 어울려요.'},
+  rain:{t:'15°',d:'비 오는 중',r:['체감 12°','강수확률 80%','일몰 17:32'],say:'오후에 비가 와요. 짧게 걸을 수 있는 길로 골라 봤어요.'},
+  sunset:{t:'17°',d:'노을 임박',r:['체감 15°','강수확률 20%','일몰 17:32 · 1시간 12분 남음'],say:'오늘 노을은 17:32예요. 그 전에 도착할 수 있는 길로 골라 봤어요.'}
+};
+const shortLabel = o => o.walk.fullCourseMin <= 60 ? '짧게' : '여유 있게';
+function pick(){
+  const s=[...O];
+  if(weather==='rain') s.sort((a,b)=>a.walk.fullCourseMin-b.walk.fullCourseMin);
+  else if(weather==='sunset') s.sort((a,b)=>b.height.elevationM-a.height.elevationM);
+  else s.sort((a,b)=>(b.height.relativeM||0)-(a.height.relativeM||0));
+  return s;
+}
+function why(o){
+  if(weather==='rain') return `왕복 ${o.walk.fullCourseMin}분으로 짧은 편이에요. 비 오는 날엔 길이 미끄러울 수 있어서 출발 전에 탐방로 상태를 확인해 주세요.`;
+  if(weather==='sunset') return `정상까지 ${o.walk.toSummitMin}분이라 해가 지기 전에 올라갈 수 있어요.`;
+  return o.season.description+'.';
+}
+function weatherCard(){
+  const live=usingLive(), w=W[weather], c=$('#wcard');
+  c.className='weather '+(weather==='clear'?'':weather);
+  const t=live?LIVE.temp+'°':w.t, feel=live?LIVE.feel+'°':w.r[0].replace('체감 ','');
+  const pop=live?LIVE.pop+'%':w.r[1].replace('강수확률 ','');
+  const sun=live?LIVE.sunset:'17:32';
+  const left=sunLeft(), tail=left>0&&left<=180?` · ${fmt(left)} 남음`:'';
+  const label=live?'서귀포 · 지금 날씨 (Open-Meteo)'
+    :wstate==='loading'?'서귀포 · 지금 날씨를 불러오는 중이에요… (아래는 예시)'
+    :LIVE?'서귀포 · 다른 날씨로 체험 중 (예시)'
+    :'서귀포 · 날씨를 못 불러와서 예시로 보여 드려요';
+  c.innerHTML=`<div class="lab">${label}</div><div class="t">${t} <span style="font-size:18px;font-weight:600">${w.d}</span></div><div class="r"><span>체감 ${feel}</span><span>강수확률 ${pop}</span><span>일몰 ${sun}${tail}</span></div>${wstate==='fail'&&!LIVE?'<button class="retry" id="wretry">다시 불러오기</button>':''}`;
+  $('#home-sub').textContent=live?'실제 날씨를 반영했어요. 아래 버튼으로 다른 날씨도 체험해 볼 수 있어요.':'예시 데이터예요. 아래 버튼으로 날씨를 바꿔 볼 수 있어요.';
+  $('#home-say').textContent=w.say;
+  const top=pick()[0], lv=levelOf(top);
+  $('#reco').innerHTML=`<button class="card hero" data-open="${top.id}"><div class="kick">오늘의 추천</div><b>${top.name}</b><div class="why">${why(top)}</div><span class="badge">정상까지 ${top.walk.toSummitMin}분</span><span class="badge">${shortLabel(top)} · ${top.walk.fullCourseMin}분</span><span class="badge">난이도 ${lv.name}</span><div class="cta">이 길 보기 →</div></button>`;
+  loadLive();
+}
+function renderList(){
+  let l=pick();
+  if(filter==='short') l=l.filter(o=>o.walk.fullCourseMin<=60);
+  if(filter==='east') l=l.filter(o=>/동쪽/.test(o.location.area));
+  if(filter==='view') l=l.filter(o=>o.height.elevationM>=300);
+  $('#list').innerHTML=l.map(o=>`<button class="card" data-open="${o.id}"><b>${o.name}</b>${done[o.id]?' ✅':''}<div style="font-size:13px;color:#5b6a71;margin:2px 0 8px">${o.location.area}</div><span class="badge">${o.height.elevationM}m</span><span class="badge">정상 ${o.walk.toSummitMin}분</span><span class="badge">${o.walk.fullCourseLabel} ${o.walk.fullCourseMin}분</span>${o.notice?'<span class="badge dark">확인 필요</span>':''}</button>`).join('');
+  $('#list-empty').hidden=l.length>0;
+}
+function renderDetail(){
+  const o=cur;
+  const lv=levelOf(o), left=sunLeft(), total=o.walk.fullCourseMin;
+  const sunMsg = left<=0 ? '오늘 일몰 시각이 지났어요. 내일 일찍 걸어 보세요.'
+    : total<=left-15 ? `지금 출발하면 일몰 약 ${left-total}분 전에 돌아와요.`
+    : o.walk.toSummitMax*2<=left-15 ? `전체는 ${total}분이라 일몰 전에 끝나기 빠듯해요. 정상까지만 다녀오면 약 ${o.walk.toSummitMax*2}분이에요.`
+    : '지금 출발하면 일몰 전에 끝나지 않아요. 더 일찍 걷거나 다른 길을 골라 보세요.';
+  $('#detail').innerHTML=`<button class="back" data-back>← 뒤로</button>
+  <h2>${o.name}</h2><p class="sub">${o.location.address} · ${o.location.area}</p>
+  ${weather==='rain'?'<div class="warnbox">비 오는 날이에요. 젖은 길은 미끄러울 수 있어요. 출발 전에 탐방로 상태를 꼭 확인하세요.</div>':''}
+  <div class="info"><b>이 길, 이렇게 걸어요</b>
+   <div style="margin-top:6px"><span class="badge">난이도 ${lv.name}</span><span class="badge">정상 ${o.walk.toSummitMin===o.walk.toSummitMax?o.walk.toSummitMin:o.walk.toSummitMin+'~'+o.walk.toSummitMax}분</span><span class="badge">${o.walk.fullCourseLabel} 약 ${o.walk.fullCourseMin}분</span></div>
+   <div style="margin-top:4px">높이 ${o.height.elevationM}m${o.height.relativeM?` (오르는 높이 ${o.height.relativeM}m)`:''}<br>좋은 계절: ${o.season.best.join(', ')} — ${o.season.description}</div></div>
+  <div class="info"><b>아이와 함께라면</b><div style="margin-top:4px">${lv.kid}</div><div class="note" style="margin:6px 0 0">난이도는 높이와 걷는 시간으로 계산한 대략 값이에요. 화장실·쉼터 정보는 아직 자료에 없어서, 가기 전에 확인해 주세요.</div></div>
+  <div class="info"><b>일몰</b><div style="margin-top:4px">${sunMsg}</div>${usingLive()?'':'<div class="note" style="margin:6px 0 0">예시 시각 기준이에요.</div>'}</div>
+  ${o.notice?`<div class="bubble"><div class="avatar">🐴</div><div class="say safe">${o.notice}</div></div>`:''}
+  <div class="bubble"><div class="avatar">🐴</div><div class="say">${o.story}</div></div>
+  <button class="b-sub b-full" id="dl">${o.dl?'지도 저장됨 ✓':'지도 내려받기'}</button>
+  <button class="b-main b-full" id="start">출발 준비하기</button>
+  <button class="b-line b-full" id="preview">미리보기</button>`;
+}
+function renderReady(){
+  const o=cur, total=o.walk.fullCourseMin, left=sunLeft();
+  const pack = weather==='rain' ? '우산 또는 우비, 미끄럽지 않은 신발, 여벌 양말'
+    : weather==='sunset' ? '휴대폰 배터리 충분히, 가벼운 손전등, 겉옷'
+    : '물, 모자, 가벼운 겉옷';
+  $('#ready').innerHTML=`<button class="back" data-back>← 뒤로</button>
+  <h2>출발하기 전에</h2><p class="sub">${o.name}</p>
+  <div class="bubble"><div class="avatar">🐴</div><div class="say">챙길 것만 확인하고 가요.</div></div>
+  ${left>0&&total>left-15?'<div class="warnbox">일몰 전에 전체 코스를 끝내기 어려워요. 정상까지만 다녀오거나 더 일찍 출발하는 게 안전해요.</div>':''}
+  ${o.notice?`<div class="warnbox">${o.notice}</div>`:''}
+  <label class="chk"><input type="checkbox"><span>준비물: ${pack}</span></label>
+  <label class="chk"><input type="checkbox"><span>${o.dl?'지도를 저장했어요.':'신호가 약한 곳이 있을 수 있어요. 지도를 먼저 저장해 두면 안심이에요.'}</span></label>
+  <label class="chk"><input type="checkbox"><span>가는 길: ${o.location.address}</span></label>
+  <a class="linkbtn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(o.name)}">지도 앱에서 길찾기</a>
+  ${o.dl?'':'<button class="b-sub b-full" id="dl2">지도 내려받기</button>'}
+  <button class="b-main b-full" id="go" style="font-size:18px">출발할래요</button>`;
+}
+function renderRecord(){
+  const o=cur;
+  $('#record').innerHTML=`<h2>오늘 걸은 길</h2><p class="sub">${o.name}</p>
+  <div class="card" style="font-weight:400"><b>${o.walk.fullCourseMin}분 코스를 끝까지 걸었어요.</b><div style="margin-top:6px;font-size:14px">${weather==='rain'?'비 오는 날에도 걸었어요. 대단해요.':'일몰 전에 도착했어요.'}</div></div>
+  <div class="card" style="font-weight:400;text-align:center"><div style="font-size:40px">🏅</div><b>${o.name} 배지</b>${weather==='rain'?'<div class="badge rain" style="margin-top:8px">비 오는 날 완주 별</div>':''}</div>
+  <button class="b-sub b-full" id="share">사진으로 공유</button>
+  <button class="b-main b-full" data-go="list">다음 길 보기</button>`;
+}
+function renderDex(){
+  const n=Object.keys(done).length;
+  $('#dex-sub').textContent=n?`오늘까지 ${n}곳을 만났어요.`:'아직 비어 있어요. 길을 걸으면 하나씩 채워져요.';
+  $('#dex').innerHTML=O.map(o=>`<div class="cell ${done[o.id]?'':'lock'}"><div class="e">${done[o.id]?'⛰️':'❔'}</div><b>${done[o.id]?o.name:'???'}</b><div style="font-size:12px;color:#5b6a71">${done[o.id]?o.location.area:'아직 못 만났어요'}</div></div>`).join('');
+}
+function renderBadge(){
+  $('#badges').innerHTML=O.map(o=>`<div class="cell ${done[o.id]?'':'lock'}"><div class="e">${done[o.id]?(done[o.id]==='rain'?'🌧️':'🏅'):'🔒'}</div><b>${o.name}</b><div style="font-size:12px;color:#5b6a71">${done[o.id]?'받았어요'+(done[o.id]==='rain'?' · 비 오는 날 별':''):'이 길을 완주하면 열려요.'}</div></div>`).join('');
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
+
+function show(id,push=true){
+  const prev=document.querySelector('.screen.on');
+  if(prev&&push&&prev.id!=='s-'+id) hist.push(prev.id.slice(2));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  const noNav=['intro','walk','done'].includes(id);
+  $('#nav').classList.toggle('on',!noNav);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('cur',b.dataset.go===id||(id==='detail'&&b.dataset.go==='list')));
+  if(id==='home')weatherCard();
+  if(id==='list')renderList();
+  if(id==='detail')renderDetail();
+  if(id==='ready')renderReady();
+  if(id==='record')renderRecord();
+  if(id==='dex')renderDex();
+  if(id==='badge')renderBadge();
+  if(id!=='walk'&&timer){clearInterval(timer);timer=null;}
+  const sc=document.getElementById('s-'+id);if(sc)sc.scrollTop=0;
+}
+function startWalk(real){
+  const o=cur, total=o.walk.fullCourseMin;prog=0;paused=false;sunAlerted=false;endArmed=null;
+  $('#w-name').textContent=(real?'탐험 중 · ':'미리보기 중 · ')+o.name;
+  $('#w-alert').hidden=true;$('#w-rain').hidden=true;
+  $('#w-rest').textContent='잠깐 쉬어요';$('#w-end').textContent='그만 걸을래요';
+  $('#w-say').textContent=real?`${o.name}, 천천히 가 봐요.`:'미리보기 중이에요. 스탬프는 실제로 걸을 때 쌓여요.';
+  show('walk');
+  const paint=()=>{
+    const remain=Math.max(Math.round(total*(1-prog/100)),0), left=sunLeft()-Math.round(total*prog/100);
+    $('#w-sun').textContent=fmt(left);
+    $('#w-remain').textContent=`코스 남은 시간 약 ${remain}분`;
+    $('#w-bar').style.width=Math.min(prog,100)+'%';$('#w-horse').style.left=Math.min(prog,100)+'%';
+    $('#w-info').textContent=`코스의 ${Math.min(prog,100)}%를 왔어요.`;
+    if(weather==='rain'&&prog>=40)$('#w-rain').hidden=false;
+    if(!sunAlerted&&left>0&&left<=20&&prog<100){sunAlerted=true;const a=$('#w-alert');a.hidden=false;a.textContent='일몰까지 20분 남았어요. 가까운 출구로 이동하세요.';}
+  };
+  paint();
+  timer=setInterval(()=>{
+    if(paused)return;
+    prog+=4;paint();
+    if(prog>=100){
+      clearInterval(timer);timer=null;
+      if(real){done[o.id]=weather==='rain'?'rain':'yes';save();show('done');}
+      else{toast('미리보기가 끝났어요. 출발 준비하기를 눌러 실제로 걸어 봐요.');show('detail');}
+    }
+  },900);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-go]');if(!b)return;
+  if(b.dataset.go){show(b.dataset.go);return;}
+  if(b.dataset.open){cur=O.find(o=>o.id===b.dataset.open);show('detail');return;}
+  if(b.dataset.w){weather=b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('cur',x===b));weatherCard();return;}
+  if(b.dataset.f){filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('cur',x===b));renderList();return;}
+  if(b.hasAttribute('data-back')){show(hist.pop()||'list',false);return;}
+  switch(b.id){
+    case 'dl': cur.dl=true;b.textContent='지도 저장됨 ✓';toast('지도를 저장했어요. 신호가 없어도 걸을 수 있어요.');break;
+    case 'wretry': liveTried=false;wstate='loading';weatherCard();break;
+    case 'start': show('ready');break;
+    case 'dl2': cur.dl=true;toast('지도를 저장했어요. 신호가 없어도 걸을 수 있어요.');renderReady();break;
+    case 'go': startWalk(true);break;
+    case 'preview': startWalk(false);break;
+    case 'w-rest': paused=!paused;b.textContent=paused?'다시 걸을래요':'잠깐 쉬어요';$('#w-say').textContent=paused?'쉬는 중이에요. 물 한 모금 마시고, 준비되면 다시 걸어요.':'좋아요, 다시 천천히 가 봐요.';break;
+    case 'w-off': {const a=$('#w-alert');a.hidden=false;a.textContent='길에서 벗어났어요. 왼쪽으로 돌아가세요.';break;}
+    case 'w-end':
+      if(endArmed){clearTimeout(endArmed);endArmed=null;show('detail');}
+      else{b.textContent='정말 그만할까요? 한 번 더 누르면 나가요';endArmed=setTimeout(()=>{endArmed=null;b.textContent='그만 걸을래요';},3500);}
+      break;
+    case 'share': toast('오늘 간세와 '+cur.name+'을(를) 걸었어요.');break;
+  }
+});
+weatherCard();
+</script>
+</body>
+</html>

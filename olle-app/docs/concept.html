@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 올레 말래? 콘셉트 보드</title>
+<style>
+  :root{
+    --sea:#1F7A8C;      /* 바다 */
+    --citrus:#F29F3D;   /* 귤빛 */
+    --basalt:#2E3A40;   /* 현무암 */
+    --sunset:#FFF4E0;   /* 노을 크림 */
+    --warn:#C8402F;     /* 안전 경고 전용 */
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;background:var(--sunset);color:var(--basalt);line-height:1.55}
+  header{padding:32px 24px 8px;max-width:1100px;margin:0 auto}
+  h1{margin:0;font-size:32px}
+  h1 small{display:block;font-size:15px;font-weight:500;color:var(--sea);margin-top:4px}
+  .lead{max-width:640px;margin:10px 0 0}
+  .tags span{display:inline-block;margin:12px 8px 0 0;padding:5px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--sea);color:var(--sea);font-weight:600;font-size:14px}
+  main{max-width:1100px;margin:0 auto;padding:16px 24px 48px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  section{background:#fff;border-radius:var(--radius);padding:22px;box-shadow:0 2px 10px rgba(46,58,64,.08)}
+  section.wide{grid-column:1/-1}
+  h2{margin:0 0 14px;font-size:17px}
+  /* 팔레트 */
+  .palette{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .sw{border-radius:14px;padding:50px 12px 12px;font-size:13px;font-weight:600}
+  .sw em{display:block;font-style:normal;font-weight:400;opacity:.85;font-size:12px}
+  .sw.light{border:1px solid #e6dcc6}
+  .note{font-size:13px;color:#5b6a71;margin:10px 0 0}
+  /* 버튼 */
+  .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 22px;cursor:pointer;min-height:48px}
+  .b-main{background:var(--sea);color:#fff}
+  .b-sub{background:var(--citrus);color:var(--basalt)}
+  .b-line{background:#fff;color:var(--sea);border:2px solid var(--sea)}
+  .b-warn{background:var(--warn);color:#fff}
+  .b-big{width:100%;font-size:20px;padding:20px}
+  button:focus-visible{outline:3px solid var(--basalt);outline-offset:2px}
+  /* 카드 */
+  .weather{border-radius:var(--radius);padding:18px;color:#fff;background:linear-gradient(160deg,#F29F3D,#1F7A8C)}
+  .weather .temp{font-size:40px;font-weight:800;line-height:1.1}
+  .weather .row{display:flex;gap:14px;font-size:13px;margin-top:8px;flex-wrap:wrap}
+  .course{border:1.5px solid #eadfca;border-radius:var(--radius);padding:16px;margin-top:12px;background:var(--sunset)}
+  .course b{font-size:16px}
+  .chips{margin-top:8px}
+  .chips span{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid var(--sea);color:var(--sea);margin-right:6px;font-weight:600}
+  .chips span.rain{border-color:var(--citrus);color:#9a5b0a}
+  /* 걷는 중 */
+  .walk{background:var(--basalt);color:#fff;border-radius:var(--radius);padding:18px;text-align:center}
+  .walk .big{font-size:38px;font-weight:800;color:var(--citrus)}
+  .walk .sub{font-size:14px;opacity:.85}
+  .alert{margin-top:12px;background:var(--warn);color:#fff;border-radius:14px;padding:12px;font-weight:700}
+  /* 안내 문구 */
+  .talk{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .avatar{flex:none;width:44px;height:44px;border-radius:50%;background:var(--citrus);display:grid;place-items:center;font-size:22px}
+  .bubble{background:var(--sunset);border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:15px}
+  .bubble small{display:block;color:#6a7a81;font-size:12px;margin-bottom:2px}
+  .bubble.safe{background:#fde6e2;border-left:5px solid var(--warn)}
+  .avoid{background:var(--basalt);color:#fff}
+  .avoid li{margin:4px 0}
+  @media(max-width:760px){main{grid-template-columns:1fr}.palette{grid-template-columns:repeat(2,1fr)}}
+  @media(prefers-reduced-motion:no-preference){button{transition:transform .12s}button:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>제주 올레 말래?<small>날씨 맞춤 올레 길잡이 · 콘셉트 보드</small></h1>
+  <p class="lead">오늘 날씨와 일몰 시각을 보고 걷기 좋은 올레 코스를 골라 주고, 신호가 끊겨도 길을 잃지 않게 함께 걷는 친구 같은 길잡이.</p>
+  <div class="tags"><span>따뜻한</span><span>든든한</span><span>제주다운</span></div>
+</header>
+
+<main>
+  <section class="wide">
+    <h2>1. 색상 팔레트</h2>
+    <div class="palette">
+      <div class="sw" style="background:var(--sea);color:#fff">바다 청록<em>#1F7A8C · 주 버튼, 링크</em></div>
+      <div class="sw" style="background:var(--citrus);color:var(--basalt)">귤빛<em>#F29F3D · 강조, 일몰</em></div>
+      <div class="sw" style="background:var(--basalt);color:#fff">현무암<em>#2E3A40 · 글자, 걷는 중 배경</em></div>
+      <div class="sw light" style="background:var(--sunset)">노을 크림<em>#FFF4E0 · 바탕</em></div>
+    </div>
+    <p class="note">경고 빨강(#C8402F)은 경로 이탈·위험 구간 전용입니다. 다른 곳에는 쓰지 않아 위급할 때만 눈에 띄게 합니다.</p>
+  </section>
+
+  <section>
+    <h2>2. 버튼 예시</h2>
+    <div class="btns">
+      <button class="b-main">탐험 시작</button>
+      <button class="b-sub">지도 내려받기</button>
+      <button class="b-line">코스 보기</button>
+      <button class="b-warn">길 안내 다시 받기</button>
+    </div>
+    <p class="note">걷는 중에는 큰 버튼 한 번 탭으로 끝나게 합니다.</p>
+    <button class="b-main b-big" style="margin-top:8px">잠깐 쉬어요</button>
+  </section>
+
+  <section>
+    <h2>3. 홈 카드 예시 (날씨 + 추천 코스)</h2>
+    <div class="weather">
+      <div style="font-size:13px">서귀포 · 오후 2시 (예시 데이터)</div>
+      <div class="temp">17° <span style="font-size:16px;font-weight:600">비 오는 중</span></div>
+      <div class="row"><span>체감 14°</span><span>강수확률 80%</span><span>일몰 17:32</span></div>
+    </div>
+    <div class="course">
+      <b>오늘의 추천: 7-1코스</b>
+      <div style="font-size:14px;margin-top:2px">짧고 쉼터가 가까워 아이와 걷기 좋아요.</div>
+      <div class="chips"><span>2시간</span><span>쉬움</span><span class="rain">비 와도 OK</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. 걷는 중 화면 예시</h2>
+    <div class="walk">
+      <div class="sub">일몰까지</div>
+      <div class="big">1시간 12분</div>
+      <div class="sub">다음 쉼터 650m</div>
+      <div class="alert">길에서 벗어났어요. 왼쪽으로 돌아가세요.</div>
+    </div>
+    <p class="note">경로 이탈은 일몰 카운트다운보다 위로 끼어들어 가장 먼저 보입니다.</p>
+  </section>
+
+  <section>
+    <h2>5. 안내 문구 예시 (간세)</h2>
+    <div class="talk"><div class="avatar">🐴</div><div class="bubble"><small>평소 · 친구 말투</small>오늘 오후엔 비가 와요. 짧은 7-1코스는 어때요?</div></div>
+    <div class="talk"><div class="avatar">🐴</div><div class="bubble"><small>인트로 · 제주 포인트</small>같이 걸을래?</div></div>
+    <div class="talk"><div class="avatar">🐴</div><div class="bubble"><small>완주 · 제주 포인트</small>잘 걸었수다! 오늘 스탬프 하나 받았어요.</div></div>
+    <div class="talk"><div class="avatar">🐴</div><div class="bubble safe"><small>안전 경고 · 사투리 없이 짧게</small>길에서 벗어났어요. 왼쪽으로 돌아가세요.</div></div>
+  </section>
+
+  <section class="avoid">
+    <h2>피해야 할 것</h2>
+    <ul>
+      <li>게임 요소가 안전 알림을 가리는 것</li>
+      <li>걷는 중 여러 번 탭해야 하는 조작</li>
+      <li>모든 문구에 사투리를 쓰는 것</li>
+      <li>과장된 광고 문구</li>
+      <li>예시 날씨를 실제인 것처럼 단정하는 표현</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
