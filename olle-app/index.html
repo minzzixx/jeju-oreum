@@ -184,7 +184,7 @@ a.linkbtn{display:block;text-align:center;text-decoration:none;font-weight:700;b
     <div class="weather" id="wcard"></div>
     <div class="bubble"><div class="avatar">🐴</div><div class="say" id="home-say"></div></div>
     <div id="reco"></div>
-    <button class="card taste-entry" id="te" data-go="taste"><span class="e" aria-hidden="true">🧭</span><span class="tx"><b id="te-title">내 취향 알려 주기</b><span id="te-sub">질문 4개예요. 누구와, 얼마나, 어떤 풍경인지 골라 주세요.</span></span><span class="arr" aria-hidden="true">→</span></button>
+    <button class="card taste-entry" id="te" data-go="taste"><span class="e" aria-hidden="true">🧭</span><span class="tx"><b id="te-title">내 취향 알려 주기</b><span id="te-sub">질문 4개예요. 누구와, 컨디션, 시간, 어떤 풍경인지 골라 주세요.</span></span><span class="arr" aria-hidden="true">→</span></button>
     <button class="b-line b-full" data-go="list">다른 코스 보기</button>
     <details class="try">
       <summary>다른 날씨로 체험해 보기</summary>
@@ -1033,10 +1033,10 @@ const TASTE_Q = [
     {v:'couple', e:'💞', t:'연인과'},
     {v:'family', e:'👨‍👩‍👧', t:'가족과'},
     {v:'friends', e:'🧑‍🤝‍🧑', t:'친구와'}]},
-  {q:'얼마나 걸을 수 있나요?', hint:'평소 걸음으로 편하게 걸을 수 있는 정도예요.', opts:[
-    {v:'easy', e:'🌿', t:'가볍게', d:'평평한 길이나 짧은 오르막이면 좋아요.'},
-    {v:'mid', e:'🥾', t:'적당히', d:'조금 숨이 차도 괜찮아요.'},
-    {v:'hard', e:'⛰️', t:'든든하게', d:'꽤 오래 걷고 올라도 괜찮아요.'}]},
+  {q:'오늘 컨디션은 어때요?', hint:'오늘 몸 상태에 가장 가까운 것을 골라 주세요.', opts:[
+    {v:'easy', e:'😴', t:'조금 피곤해요', d:'평평한 길이나 짧은 오르막이면 좋아요.'},
+    {v:'mid', e:'🙂', t:'보통이에요', d:'조금 숨이 차도 괜찮아요.'},
+    {v:'hard', e:'💪', t:'아주 좋아요', d:'꽤 오래 걷고 올라도 괜찮아요.'}]},
   {q:'시간은 얼마나 있나요?', hint:'걷는 데 쓸 수 있는 시간이에요.', opts:[
     {v:'u1', e:'🕐', t:'1시간 안쪽'},
     {v:'u2', e:'🕑', t:'1~2시간'},
@@ -1143,7 +1143,7 @@ function renderReco(){
   }).join('');
   box.innerHTML=`<h2>이런 길은 어때요?</h2><p class="sub">고른 취향: ${tasteSummary(tasteSaved)}</p>
     <div class="bubble"><div class="avatar" aria-hidden="true">🐴</div><div class="say">${list.length?say:'조건에 딱 맞는 길을 찾지 못했어요.'}</div></div>
-    ${cards||'<div class="info">시간을 조금 늘리거나, 걸을 수 있는 정도를 바꿔 보면 길이 나올 수 있어요.</div>'}
+    ${cards||'<div class="info">시간을 조금 늘리거나, 컨디션 답을 바꿔 보면 길이 나올 수 있어요.</div>'}
     <button class="b-line b-full" data-go="taste">취향 다시 고르기</button>
     <button class="b-main b-full" data-go="list">다른 코스 보기</button>
     <p class="note">시간과 난이도는 대략적인 값이에요. 이동 시간은 빼고 걷는 시간만 계산했어요.</p>`;
@@ -1151,7 +1151,7 @@ function renderReco(){
 function updateTasteEntry(){
   const te=$('#te'); if(!te) return;
   if(tasteSaved){ te.dataset.go='reco'; $('#te-title').textContent='내 취향 추천 보기'; $('#te-sub').textContent='고른 취향: '+tasteSummary(tasteSaved); }
-  else { te.dataset.go='taste'; $('#te-title').textContent='내 취향 알려 주기'; $('#te-sub').textContent='질문 4개예요. 누구와, 얼마나, 어떤 풍경인지 골라 주세요.'; }
+  else { te.dataset.go='taste'; $('#te-title').textContent='내 취향 알려 주기'; $('#te-sub').textContent='질문 4개예요. 누구와, 컨디션, 시간, 어떤 풍경인지 골라 주세요.'; }
 }
 function finishTaste(){
   tasteSaved=[...taste.a];
