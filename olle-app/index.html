@@ -1083,7 +1083,7 @@ const TASTE_MAP = {
   condText:{easy:'조금 피곤해요', mid:'보통이에요', hard:'아주 좋아요'},
   timeText:{u1:'1시간', u2:'2시간', u3:'3시간', u4:'3시간 넘는 시간'},
   capacity:{easy:1, mid:2, hard:3},
-  limit:{u1:{max:60,base:60}, u2:{max:120,base:120}, u3:{max:180,base:180}, u4:{max:600,base:240}},
+  limit:{u1:{min:0,max:60}, u2:{min:60,max:120}, u3:{min:120,max:180}, u4:{min:180,max:600}},
   scenery:{
     sea:{label:'바다 풍경', tags:['바다 전망','섬 풍경','해변 산책']},
     grass:{label:'억새 들판', tags:['억새','초원']},
@@ -1105,10 +1105,10 @@ function recommend(a){
     const r={o,t,score:0,why:[],warn:[]};
     r.score+=2; r.why.push(`${TASTE_MAP.companionText[a[0]]} 걷기 좋고`);
     r.score+=d===capN?2:2-(capN-d)*0.5; r.why.push(`'${TASTE_MAP.condText[a[1]]}' 컨디션에 맞는 ${o.difficulty} 코스고`);
-    r.score+=1+Math.min(t.min/lim.base,1); r.why.push(`왕복 약 ${t.min}분${t.est?'(추정)':''}이라 ${TASTE_MAP.timeText[a[2]]} 안에 다녀와요`);
+    r.score+=lim.min?2*Math.min(t.min/lim.min,1):2; r.why.push(`왕복 약 ${t.min}분${t.est?'(추정)':''}이라 ${TASTE_MAP.timeText[a[2]]} 안에 다녀와요`);
     // 고르는 기준: 풍경
     const hit=o.tags.filter(x=>sc.tags.includes(x));
-    if(hit.length){ r.score+=3+Math.min(hit.length-1,2)*0.5; r.why.push(`${sc.label}(${hit.join('·')})도 만나요`); }
+    if(hit.length){ r.score+=3+3*hit.length/o.tags.length; r.why.push(`${sc.label}(${hit.join('·')})도 만나요`); }
     else r.warn.push(`고른 풍경(${sc.label})과는 거리가 있어요.`);
     // 날씨 반영
     if(weather==='rain'){
