@@ -70,7 +70,7 @@
     "oreums": [
       {
         "id": "geum-oreum", "name": "금오름", "region": "서", "area": "제주 서쪽",
-        "difficulty": "쉬움", "climbMinutes": 30, "roundTripMin": 60,
+        "difficulty": "쉬움", "climbMinutes": 30, "roundTripMin": 60, "roundTripEstimated": true,
         "companions": ["혼자", "커플", "가족", "친구"],
         "tags": ["노을", "분화구", "억새", "바다 전망"],
         "rainyDayOk": true, "rainyDayNote": "…", "summary": "…",
@@ -83,6 +83,7 @@
 
 - `weather`: `clear`(맑음) / `rain`(비) / `sunset`(노을 임박)
 - `oreums`: 22곳 전체. AI는 이 안에서만 고릅니다.
+- `roundTripEstimated`: true이면 왕복 시간이 '정상까지 시간의 2배'로 추정한 값입니다. AI는 "약 ○분"으로만 말합니다.
 
 ### 답 (중계 서버 → 앱)
 

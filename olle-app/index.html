@@ -1160,7 +1160,7 @@ function buildAIRequest(){
     weather: weather, // clear | rain | sunset
     oreums: ALL.map(o => ({
       id:o.id, name:o.name, region:o.region, area:o.location.area,
-      difficulty:o.difficulty, climbMinutes:o.climbMinutes, roundTripMin:tripOf(o).min,
+      difficulty:o.difficulty, climbMinutes:o.climbMinutes, roundTripMin:tripOf(o).min, roundTripEstimated:tripOf(o).est,
       companions:o.companions, tags:o.tags, rainyDayOk:o.rainyDayOk, rainyDayNote:o.rainyDayNote,
       summary:o.summary, verification:{status:(o.verification||{}).status||'확인됨'}
     }))
