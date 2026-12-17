@@ -161,6 +161,8 @@ a.linkbtn{display:block;text-align:center;text-decoration:none;font-weight:700;b
 .rc-why li:before{content:"✓";position:absolute;left:0;font-weight:800}
 .rc-warn li:before{content:"!";width:16px;height:16px;border-radius:50%;background:var(--citrus);color:var(--basalt);display:grid;place-items:center;font-size:12px;top:2px}
 .card .b-full{margin-top:12px}
+.rc-one{margin:10px 0 0;font-size:14px;line-height:1.5}
+.rc-lab{display:block;font-weight:800;font-size:13px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -1077,7 +1079,9 @@ function tasteGo(n){
 /* ---- 취향 추천: 고른 취향과 오름 데이터를 맞춰 보고 3곳을 골라요 ---- */
 const TASTE_MAP = {
   companion:{solo:'혼자', couple:'커플', family:'가족', friends:'친구'},
-  companionWhy:{solo:'혼자 걷기 좋은 길로 분류했어요.', couple:'연인과 걷기 좋은 길로 분류했어요.', family:'가족과 걷기 좋은 길로 분류했어요.', friends:'친구와 걷기 좋은 길로 분류했어요.'},
+  companionText:{solo:'혼자', couple:'연인과', family:'가족과', friends:'친구와'},
+  condText:{easy:'조금 피곤해요', mid:'보통이에요', hard:'아주 좋아요'},
+  timeText:{u1:'1시간', u2:'2시간', u3:'3시간', u4:'3시간 넘는 시간'},
   capacity:{easy:1, mid:2, hard:3},
   limit:{u1:{max:60,base:60}, u2:{max:120,base:120}, u3:{max:180,base:180}, u4:{max:600,base:240}},
   scenery:{
@@ -1099,12 +1103,12 @@ function recommend(a){
     // 꼭 맞아야 하는 조건: 동행, 걸을 수 있는 정도, 시간
     if(!o.companions.includes(comp)||d>capN||t.min>lim.max) return;
     const r={o,t,score:0,why:[],warn:[]};
-    r.score+=2; r.why.push(TASTE_MAP.companionWhy[a[0]]);
-    r.score+=d===capN?2:2-(capN-d)*0.5; r.why.push(`난이도 ${o.difficulty}, 정상까지 약 ${o.climbMinutes}분이에요.`);
-    r.score+=1+Math.min(t.min/lim.base,1); r.why.push(`왕복 약 ${t.min}분${t.est?'(정상까지 시간의 2배로 계산한 추정)':''}이라 시간 안에 다녀올 수 있어요.`);
+    r.score+=2; r.why.push(`${TASTE_MAP.companionText[a[0]]} 걷기 좋고`);
+    r.score+=d===capN?2:2-(capN-d)*0.5; r.why.push(`'${TASTE_MAP.condText[a[1]]}' 컨디션에 맞는 ${o.difficulty} 코스고`);
+    r.score+=1+Math.min(t.min/lim.base,1); r.why.push(`왕복 약 ${t.min}분${t.est?'(추정)':''}이라 ${TASTE_MAP.timeText[a[2]]} 안에 다녀와요`);
     // 고르는 기준: 풍경
     const hit=o.tags.filter(x=>sc.tags.includes(x));
-    if(hit.length){ r.score+=3+Math.min(hit.length-1,2)*0.5; r.why.push(`${sc.label}: ${hit.join(', ')}`); }
+    if(hit.length){ r.score+=3+Math.min(hit.length-1,2)*0.5; r.why.push(`${sc.label}(${hit.join('·')})도 만나요`); }
     else r.warn.push(`고른 풍경(${sc.label})과는 거리가 있어요.`);
     // 날씨 반영
     if(weather==='rain'){
@@ -1137,7 +1141,7 @@ function renderReco(){
     return `<div class="card${hero?' hero':''}"><div class="rank">추천 ${i+1}</div><b>${o.name}</b><div class="rc-area">${o.location.area}</div>
       <span class="badge">난이도 ${o.difficulty}</span><span class="badge">정상까지 ${o.climbMinutes}분</span><span class="badge">왕복 약 ${r.t.min}분${r.t.est?' (추정)':''}</span>
       <div style="margin-top:6px">${o.summary}</div>
-      <ul class="rc-why">${r.why.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <p class="rc-one"><span class="rc-lab">왜 추천했나요?</span>${r.why.join(', ')}.</p>
       ${r.warn.length?`<ul class="rc-why rc-warn">${r.warn.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
       <button class="${hero?'b-sub':'b-main'} b-full" data-open="${o.id}">이 길 보기 →</button></div>`;
   }).join('');
