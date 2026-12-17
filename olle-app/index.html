@@ -304,6 +304,7 @@ a.linkbtn{display:block;text-align:center;text-decoration:none;font-weight:700;b
 </nav>
 </div>
 
+<script src="config.js"></script>
 <script>
 const DATA = {
   "title": "제주 오름 22곳",
@@ -1095,13 +1096,19 @@ const TASTE_MAP = {
 const DIFF_N = {'쉬움':1,'보통':2,'어려움':3};
 // 왕복 시간: 코스 상세가 있으면 그 값, 없으면 정상까지 시간의 2배로 추정해요.
 const tripOf = o => o.walk ? {min:o.walk.fullCourseMin, est:false} : {min:o.climbMinutes*2, est:true};
+// 꼭 맞아야 하는 조건(동행, 컨디션, 시간). 규칙 추천과 AI 답 검사에 같이 써요.
+function passesSafety(o,a){
+  return o.companions.includes(TASTE_MAP.companion[a[0]])
+    && DIFF_N[o.difficulty]<=TASTE_MAP.capacity[a[1]]
+    && tripOf(o).min<=TASTE_MAP.limit[a[2]].max;
+}
 function recommend(a){
   const comp=TASTE_MAP.companion[a[0]], capN=TASTE_MAP.capacity[a[1]], lim=TASTE_MAP.limit[a[2]], sc=TASTE_MAP.scenery[a[3]];
   const res=[];
   ALL.forEach(o=>{
     const t=tripOf(o), d=DIFF_N[o.difficulty];
     // 꼭 맞아야 하는 조건: 동행, 걸을 수 있는 정도, 시간
-    if(!o.companions.includes(comp)||d>capN||t.min>lim.max) return;
+    if(!passesSafety(o,a)) return;
     const r={o,t,score:0,why:[],warn:[]};
     r.score+=2; r.why.push(`${TASTE_MAP.companionText[a[0]]} 걷기 좋고`);
     r.score+=d===capN?2:2-(capN-d)*0.5; r.why.push(`'${TASTE_MAP.condText[a[1]]}' 컨디션에 맞는 ${o.difficulty} 코스고`);
@@ -1126,6 +1133,94 @@ function recommend(a){
   res.sort((x,y)=>y.score-x.score||x.o.order-y.o.order);
   return res.slice(0,3);
 }
+/* ---- AI 추천: 설정은 config.js, 고정 지시는 prompts/system-prompt.md ----
+   AI가 꺼져 있거나, 답이 없거나, 형식이 틀리면 규칙 추천(recommend)을 그대로 보여 줘요. */
+// config.js를 못 읽어도 '연결 안 함'으로 안전하게 동작해요.
+const AI_CFG = Object.assign({enabled:false, endpoint:'', systemPromptPath:'prompts/system-prompt.md', timeoutMs:15000},
+  (window.OLLE_CONFIG && window.OLLE_CONFIG.ai) || {});
+const aiOn = () => !!(AI_CFG.enabled && AI_CFG.endpoint);
+let aiState = {key:'', status:'idle', items:null, msg:''}; // status: idle | loading | done | fail
+const aiKey = () => JSON.stringify([tasteSaved, weather]);
+function aiCurrent(){ // 취향이나 날씨가 바뀌었으면 이전 AI 답은 버려요.
+  if(aiState.key!==aiKey()) aiState={key:aiKey(), status:'idle', items:null, msg:''};
+  return aiState;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labelOf = (qi, v) => (TASTE_Q[qi].opts.find(o=>o.v===v)||{}).t || v;
+
+// 요청 형식: AI에게 보내는 취향 입력 + 오름 데이터
+function buildAIRequest(){
+  const a = tasteSaved;
+  return {
+    version: 1,
+    taste: {
+      answers: {companion:a[0], condition:a[1], time:a[2], scenery:a[3]},
+      labels:  {companion:labelOf(0,a[0]), condition:labelOf(1,a[1]), time:labelOf(2,a[2]), scenery:labelOf(3,a[3])}
+    },
+    weather: weather, // clear | rain | sunset
+    oreums: ALL.map(o => ({
+      id:o.id, name:o.name, region:o.region, area:o.location.area,
+      difficulty:o.difficulty, climbMinutes:o.climbMinutes, roundTripMin:tripOf(o).min,
+      companions:o.companions, tags:o.tags, rainyDayOk:o.rainyDayOk, rainyDayNote:o.rainyDayNote,
+      summary:o.summary, verification:{status:(o.verification||{}).status||'확인됨'}
+    }))
+  };
+}
+// 답 형식 검사: 하나라도 어긋나면 null (→ 규칙 추천으로 대신 보여 줘요)
+function parseAIAnswer(data){
+  const list = data && data.recommendations;
+  if(!Array.isArray(list) || list.length<1 || list.length>3) return null;
+  const seen = new Set(), out = [];
+  for(const it of list){
+    const o = it && ALL.find(x=>x.id===it.id);
+    if(!o || seen.has(o.id)) return null;                          // 목록에 없는 오름, 중복
+    if(!passesSafety(o, tasteSaved)) return null;                  // 동행·컨디션·시간에 안 맞음
+    if(typeof it.reason!=='string' || !it.reason.trim() || it.reason.length>200) return null;
+    if(typeof it.course!=='string' || !it.course.trim() || it.course.length>400) return null;
+    seen.add(o.id); out.push({o, t:tripOf(o), reason:it.reason.trim(), course:it.course.trim()});
+  }
+  return out;
+}
+async function askAI(){
+  const st = aiCurrent();
+  if(!aiOn() || st.status==='loading') return;
+  st.status='loading'; renderReco();
+  const key = st.key, ctl = new AbortController();
+  const timer = setTimeout(()=>ctl.abort(), AI_CFG.timeoutMs||15000);
+  try{
+    const sp = await fetch(AI_CFG.systemPromptPath, {signal:ctl.signal});
+    if(!sp.ok) throw new Error('system-prompt');
+    const res = await fetch(AI_CFG.endpoint, {
+      method:'POST', headers:{'Content-Type':'application/json'}, signal:ctl.signal,
+      body: JSON.stringify({systemPrompt: await sp.text(), request: buildAIRequest()})
+    });
+    if(!res.ok) throw new Error('http '+res.status);
+    const items = parseAIAnswer(await res.json());
+    if(!items) throw new Error('format');
+    if(aiState.key===key){ aiState={key, status:'done', items, msg:''}; }
+  }catch(e){
+    if(aiState.key===key){ aiState={key, status:'fail', items:null, msg:''}; }
+  }finally{ clearTimeout(timer); }
+  if(document.getElementById('s-reco').classList.contains('on')) renderReco();
+}
+function aiPanel(ai){
+  const head='<b>AI 추천</b>';
+  if(!aiOn()) return `<div class="info">${head}<div style="margin-top:4px">아직 AI를 연결하지 않았어요. 지금은 규칙으로 고른 결과를 보여 드려요.</div><button class="b-line b-full" disabled>AI에게 추천받기 (준비 중)</button></div>`;
+  if(ai.status==='loading') return `<div class="info" role="status" aria-live="polite">${head}<div style="margin-top:4px">AI가 고르는 중이에요. 잠시만 기다려 주세요.</div></div>`;
+  if(ai.status==='fail') return `<div class="info" role="status">${head}<div style="margin-top:4px">AI가 답하지 못했어요. 규칙으로 고른 결과를 대신 보여 드려요.</div><button class="b-line b-full" data-ai="1">다시 해 보기</button></div>`;
+  if(ai.status==='done') return `<div class="info">${head}<div style="margin-top:4px">AI가 고른 3곳이에요. 설명은 AI가 쓴 글이라, 시간과 길은 가기 전에 한 번 더 확인해 주세요.</div></div>`;
+  return `<div class="info">${head}<div style="margin-top:4px">규칙 추천 말고 AI에게도 물어볼 수 있어요.</div><button class="b-sub b-full" data-ai="1">AI에게 추천받기</button></div>`;
+}
+function aiCards(items){
+  return items.map((r,i)=>{
+    const o=r.o, hero=i===0;
+    return `<div class="card${hero?' hero':''}"><div class="rank">AI 추천 ${i+1}</div><b>${esc(o.name)}</b><div class="rc-area">${esc(o.location.area)}</div>
+      <span class="badge">난이도 ${esc(o.difficulty)}</span><span class="badge">정상까지 ${o.climbMinutes}분</span><span class="badge">왕복 약 ${r.t.min}분${r.t.est?' (추정)':''}</span>
+      <p class="rc-one"><span class="rc-lab">왜 추천했나요?</span>${esc(r.reason)}</p>
+      <p class="rc-one"><span class="rc-lab">코스 설명</span>${esc(r.course)}</p>
+      <button class="${hero?'b-sub':'b-main'} b-full" data-open="${esc(o.id)}">이 길 보기 →</button></div>`;
+  }).join('');
+}
 function renderReco(){
   const box=$('#reco-body');
   if(!tasteSaved){
@@ -1145,9 +1240,14 @@ function renderReco(){
       ${r.warn.length?`<ul class="rc-why rc-warn">${r.warn.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
       <button class="${hero?'b-sub':'b-main'} b-full" data-open="${o.id}">이 길 보기 →</button></div>`;
   }).join('');
+  const rules=cards||'<div class="info">시간을 조금 늘리거나, 컨디션 답을 바꿔 보면 길이 나올 수 있어요.</div>';
+  const ai=aiCurrent();
   box.innerHTML=`<h2>이런 길은 어때요?</h2><p class="sub">고른 취향: ${tasteSummary(tasteSaved)}</p>
     <div class="bubble"><div class="avatar" aria-hidden="true">🐴</div><div class="say">${list.length?say:'조건에 딱 맞는 길을 찾지 못했어요.'}</div></div>
-    ${cards||'<div class="info">시간을 조금 늘리거나, 컨디션 답을 바꿔 보면 길이 나올 수 있어요.</div>'}
+    ${aiPanel(ai)}
+    ${ai.status==='done'
+      ? aiCards(ai.items)+`<details class="try"><summary>규칙으로 고른 추천도 보기</summary>${rules}</details>`
+      : rules}
     <button class="b-line b-full" data-go="taste">취향 다시 고르기</button>
     <button class="b-main b-full" data-go="list">다른 코스 보기</button>
     <p class="note">시간과 난이도는 대략적인 값이에요. 이동 시간은 빼고 걷는 시간만 계산했어요.</p>`;
@@ -1179,6 +1279,7 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-go]');if(!b)return;
+  if(b.dataset.ai){askAI();return;}
   if(b.dataset.go){show(b.dataset.go);return;}
   if(b.dataset.open){cur=ALL.find(o=>o.id===b.dataset.open);show('detail');return;}
   if(b.dataset.w){weather=b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('cur',x===b));weatherCard();return;}
