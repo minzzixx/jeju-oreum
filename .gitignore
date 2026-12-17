@@ -1,0 +1,33 @@
+# 비밀값이 들어갈 수 있는 파일은 GitHub에 올리지 않아요.
+
+# 환경 변수·키 파일
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# 이름에 비밀값이 들어간 파일
+secret*
+*secret*.json
+*credentials*
+*token*.txt
+service-account*.json
+
+# 내 컴퓨터에서만 쓰는 설정 (실제 AI 주소·키를 넣을 때 여기에)
+config.local.js
+olle-app/config.local.js
+*.local.js
+*.local.json
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+# 기타
+node_modules/
+.DS_Store
+Thumbs.db
